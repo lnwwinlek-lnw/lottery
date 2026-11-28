@@ -961,7 +961,6 @@
       let botPairs;
 
       if (mode === 'same-tail') {
-        // Exact same sorted trailing digits across all 3 pairs in both Row 1 and Row 2
         topPairs = sharedTails
           .map((t) => `${d1}${t}`)
           .filter((p) => !forbiddenSet.has(p) && p[0] !== p[1])
@@ -971,9 +970,6 @@
           .filter((p) => !forbiddenSet.has(p) && p[0] !== p[1])
           .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
       } else {
-        // Linked mode ("คล้องกันเรียงน้อยไปมาก"):
-        // Both rows use harmonized trailing digits (e.g., 0, 6, 9 -> 20, 26, 29 and 50, 56, 59),
-        // with every pair starting with its respective run digit and sorted ascending
         const topTails = [...sharedTails].sort((a, b) => a - b);
         const botTails = [...sharedTails].sort((a, b) => a - b);
 
@@ -987,7 +983,6 @@
           .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
       }
 
-      // Guarantee 3 valid non-double pairs per row even under edge inputs
       while (topPairs.length < 3) {
         const extraTail = pickDistinctDigits(1, [d1, d2, ...topPairs.map((x) => parseInt(x[1], 10))], rng)[0];
         const cand = `${d1}${extraTail}`;
@@ -1857,11 +1852,7 @@
 
     /**
      * Renders a complete 600x600 lottery tip-sheet card for item `id` into `targetCanvas`
-     * (or `#card-canvas-${id}`) with Pridi typography, circular flag tucked snugly next to
-     * the centered title (+VIP when enabled), compact 3-digit spacing, 106px white run digits
-     * with tightly spaced 2-digit gold pairs, 58px white caution double numbers matching the
-     * 2-digit size and spaced cleanly to the right of the QR code, "วิน" + 6-digit number,
-     * and bottom-right date.
+     * (or `#card-canvas-${id}`) with Pridi typography and balanced spacing across all blocks.
      */
     function renderCard(id, targetCanvas = null) {
       ensureAll57NumbersInitialized();
@@ -1916,9 +1907,9 @@
           shadowOffsetY: 4
         });
 
-        // 3. Three 3-digit numbers with compact horizontal spacing (146px)
+        // 3. Three 3-digit numbers (64px gold Pridi font, compact spacing r3Spacing = 148, y = 166)
         const trios = [cardData.trio1, cardData.trio2, cardData.trio3];
-        const r3Spacing = 146;
+        const r3Spacing = 148;
         const r3StartX = 300 - r3Spacing;
         trios.forEach((num, idx) => {
           drawOutlinedText(ctx, num, r3StartX + idx * r3Spacing, 166, {
@@ -1932,10 +1923,11 @@
           });
         });
 
-        // 4. Top row: 106px white runTop with tightly spaced 2-digit gold pairs (topPairs)
-        const runX = 122;
-        const r2StartX = 294;
-        const r2Spacing = 84;
+        // 4. Row 1 & Row 2: 106px white run digits at runX = 118 with balanced breathing room
+        // before three 2-digit gold numbers (58px at r2StartX = 258, r2Spacing = 104)
+        const runX = 118;
+        const r2StartX = 258;
+        const r2Spacing = 104;
 
         drawOutlinedText(ctx, cardData.runTop, runX, 266, {
           fontSize: 106,
@@ -1960,7 +1952,6 @@
           });
         });
 
-        // 5. Bottom row: 106px white runBottom with tightly spaced 2-digit gold pairs (botPairs)
         drawOutlinedText(ctx, cardData.runBottom, runX, 376, {
           fontSize: 106,
           fill: '#ffffff',
@@ -1984,8 +1975,8 @@
           });
         });
 
-        // 6. "ระวัง" + 58px white caution1 and caution2 matching 2-digit size, clear of QR code
-        drawOutlinedText(ctx, 'ระวัง', 324, 444, {
+        // 5. Caution section ("ระวัง" + 2 caution numbers at y = 446, 58px white Pridi at x = 424 & x = 528)
+        drawOutlinedText(ctx, 'ระวัง', 324, 446, {
           fontSize: 40,
           fill: '#FF3B1F',
           stroke: '#09090b',
@@ -1996,7 +1987,7 @@
           shadowOffsetY: 4
         });
 
-        drawOutlinedText(ctx, cardData.caution1, 426, 444, {
+        drawOutlinedText(ctx, cardData.caution1, 424, 446, {
           fontSize: 58,
           fill: '#ffffff',
           stroke: '#09090b',
@@ -2007,7 +1998,7 @@
           shadowOffsetY: 4
         });
 
-        drawOutlinedText(ctx, cardData.caution2, 518, 444, {
+        drawOutlinedText(ctx, cardData.caution2, 528, 446, {
           fontSize: 58,
           fill: '#ffffff',
           stroke: '#09090b',
@@ -2018,7 +2009,7 @@
           shadowOffsetY: 4
         });
 
-        // 7. "วิน" + 6-digit number (win6)
+        // 6. "วิน" + 6-digit number (win6) at y = 516
         drawOutlinedText(ctx, 'วิน', 332, 516, {
           fontSize: 44,
           fill: theme.goldText,
@@ -2029,7 +2020,7 @@
           shadowOffsetY: 4
         });
 
-        drawOutlinedText(ctx, cardData.win6, 480, 516, {
+        drawOutlinedText(ctx, cardData.win6, 482, 516, {
           fontSize: 46,
           fill: theme.goldText,
           stroke: '#09090b',
@@ -2039,12 +2030,12 @@
           shadowOffsetY: 4
         });
 
-        // 8. Bottom-left built-in branding & QR
+        // 7. Bottom-left built-in branding & QR
         if (!state.customBgUrl && !state.hideBuiltInBranding) {
           drawBottomLeftBrandAndQr(ctx);
         }
 
-        // 9. Bottom-right date
+        // 8. Bottom-right date (x = 514, y = 574, 28px)
         const finalDate = String(cardData.dateStr || state.dateStr || getFormattedLiveDate(state.dateFormat)).trim();
         drawOutlinedText(ctx, finalDate, 514, 574, {
           fontSize: 28,
@@ -2066,43 +2057,66 @@
           align: 'left'
         });
         drawOutlinedText(ctx, `${cardData.trio1}  ${cardData.trio2}  ${cardData.trio3}`, 300, 166, {
-          fontSize: 60,
+          fontSize: 64,
           fill: '#ffd426',
           stroke: '#09090b',
-          strokeWidth: 10
+          strokeWidth: 11
         });
-        drawOutlinedText(ctx, cardData.runTop, 122, 266, {
+        drawOutlinedText(ctx, cardData.runTop, 118, 266, {
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 13
+          strokeWidth: 14
         });
-        drawOutlinedText(ctx, cardData.topPairs.join(' '), 378, 266, {
-          fontSize: 58,
-          fill: '#ffd426',
-          stroke: '#09090b',
-          strokeWidth: 10
+        cardData.topPairs.slice(0, 3).forEach((num, idx) => {
+          drawOutlinedText(ctx, num, 258 + idx * 104, 266, {
+            fontSize: 58,
+            fill: '#ffd426',
+            stroke: '#09090b',
+            strokeWidth: 10
+          });
         });
-        drawOutlinedText(ctx, cardData.runBottom, 122, 376, {
+        drawOutlinedText(ctx, cardData.runBottom, 118, 376, {
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 13
+          strokeWidth: 14
         });
-        drawOutlinedText(ctx, cardData.botPairs.join(' '), 378, 376, {
-          fontSize: 58,
-          fill: '#ffd426',
+        cardData.botPairs.slice(0, 3).forEach((num, idx) => {
+          drawOutlinedText(ctx, num, 258 + idx * 104, 376, {
+            fontSize: 58,
+            fill: '#ffd426',
+            stroke: '#09090b',
+            strokeWidth: 10
+          });
+        });
+        drawOutlinedText(ctx, 'ระวัง', 324, 446, {
+          fontSize: 40,
+          fill: '#FF3B1F',
           stroke: '#09090b',
-          strokeWidth: 10
+          strokeWidth: 8,
+          outerWhiteStroke: 12
         });
-        drawOutlinedText(ctx, `ระวัง  ${cardData.caution1}  ${cardData.caution2}`, 426, 444, {
+        drawOutlinedText(ctx, cardData.caution1, 424, 446, {
           fontSize: 58,
           fill: '#ffffff',
           stroke: '#09090b',
           strokeWidth: 11
         });
-        drawOutlinedText(ctx, `วิน ${cardData.win6}`, 435, 516, {
+        drawOutlinedText(ctx, cardData.caution2, 528, 446, {
+          fontSize: 58,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 11
+        });
+        drawOutlinedText(ctx, 'วิน', 332, 516, {
           fontSize: 44,
+          fill: '#ffd426',
+          stroke: '#09090b',
+          strokeWidth: 9
+        });
+        drawOutlinedText(ctx, cardData.win6, 482, 516, {
+          fontSize: 46,
           fill: '#ffd426',
           stroke: '#09090b',
           strokeWidth: 9
