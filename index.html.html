@@ -1,0 +1,2980 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ออกแบบใบแนวทางตัวเลข 57 รายการ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Pridi:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Clean light ivory/slate website typography & layout */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8F9FA;
+      background-image:
+        radial-gradient(circle at 12% 4%, rgba(185, 28, 28, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 88% 8%, rgba(217, 119, 6, 0.06) 0%, transparent 42%);
+      color: #0F172A;
+      min-height: 100vh;
+    }
+
+    input, select, button, textarea {
+      font-family: 'Noto Sans Thai', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .clean-panel {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    .clean-subcard {
+      background-color: #F8F9FA;
+      border: 1px solid #E2E8F0;
+    }
+
+    .clean-input {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+    }
+
+    .clean-input:focus {
+      border-color: #B91C1C;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+      outline: none;
+    }
+
+    .clean-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .primary-red-btn {
+      background: linear-gradient(180deg, #DC2626 0%, #B91C1C 100%);
+      color: #FFFFFF;
+      border: 1px solid #991B1B;
+      box-shadow: 0 4px 10px -3px rgba(185, 28, 28, 0.35);
+    }
+
+    .primary-red-btn:hover {
+      background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+    }
+
+    .amber-gold-btn {
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+      color: #FFFFFF;
+      border: 1px solid #B45309;
+      box-shadow: 0 4px 10px -3px rgba(217, 119, 6, 0.32);
+    }
+
+    .amber-gold-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.975); filter: brightness(1.08); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .card-pop {
+      animation: cardPop 0.22s ease-out;
+    }
+
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
+  <!-- Toast Banner -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 bg-white text-slate-900 border-slate-200"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- Image Preview & Fallback Copy/Save Modal -->
+  <div
+    id="image-preview-modal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4"
+  >
+    <div class="clean-panel rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="modal-preview-title" class="text-base sm:text-lg font-bold text-slate-900">ตัวอย่างรูปภาพใบหวย</h3>
+          <p id="modal-preview-subtitle" class="text-xs text-slate-600">
+            คลิกขวาหรือกดค้างที่รูปภาพเพื่อคัดลอก หรือกดปุ่มบันทึก PNG ด้านล่าง
+          </p>
+        </div>
+        <button
+          id="btn-close-modal"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+        >
+          ปิด
+        </button>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square flex items-center justify-center">
+        <img
+          id="modal-preview-img"
+          src=""
+          alt="ตัวอย่างรูปใบหวยที่สร้างแล้ว"
+          class="w-full h-full object-contain"
+        />
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <a
+          id="modal-download-link"
+          href="#"
+          download="lottery-card.png"
+          class="px-4 py-2.5 rounded-xl primary-red-btn text-xs sm:text-sm font-bold transition"
+        >
+          ดาวน์โหลดไฟล์ PNG
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Clean Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+              ออกแบบใบแนวทางตัวเลข 57 รายการ
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
+              600×600 Canvas • #1–#57 • ตัวเลขบนภาพ: Pridi
+            </span>
+            <span
+              id="saved-bg-status-badge"
+              class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold"
+            >
+              พื้นหลังเริ่มต้นในระบบ
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-top-random-all-57"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl primary-red-btn text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            สุ่มเลขทุกรายการ (57 ใบ)
+          </button>
+
+          <label
+            for="quick-upload-bg-top"
+            class="px-3.5 py-2.5 rounded-xl amber-gold-btn text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <span>อัปโหลดพื้นหลังของคุณ</span>
+            <input id="quick-upload-bg-top" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <button
+            id="btn-top-clear-saved-bg"
+            type="button"
+            class="hidden px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            ล้างพื้นหลังที่จำไว้
+          </button>
+
+          <button
+            id="btn-top-save-all-png"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            บันทึก PNG ทั้งหมด
+          </button>
+
+          <button
+            id="btn-top-reset"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            รีเซ็ตทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-toolbar: Live Date, Branding Toggle, Quick Jump & Search -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="live-date-status" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+            วันที่ปัจจุบัน (พ.ศ.): --/--/--
+          </span>
+
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold cursor-pointer select-none">
+            <input
+              id="chk-hide-built-in-branding"
+              type="checkbox"
+              class="w-3.5 h-3.5 rounded accent-red-700"
+            />
+            <span>ซ่อนโลโก้/QR สำรองล่างซ้าย</span>
+          </label>
+
+          <a href="#featured-center-preview" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 font-semibold transition">
+            พรีวิวใหญ่ตรงกลาง
+          </a>
+          <a href="#checklist-57-bar" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 font-semibold transition">
+            เช็กลิสต์ #1–#57
+          </a>
+          <a href="#editor-workbench" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 font-semibold transition">
+            แก้ไขรายใบ
+          </a>
+          <a href="#cards-57-grid" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-800 font-bold transition">
+            ใบหวยทั้งหมด 57 ใบ
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input
+            id="input-filter-57"
+            type="text"
+            placeholder="ค้นหาชื่อหวย, ลำดับ #1-#57 หรือเวลา..."
+            class="w-full sm:w-72 px-3 py-1.5 rounded-xl clean-input text-xs font-semibold"
+          />
+          <button
+            id="btn-clear-filter-57"
+            type="button"
+            class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shrink-0 cursor-pointer"
+          >
+            ล้าง
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Large Featured Center Preview Stage -->
+    <section id="featured-center-preview" class="clean-panel rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
+              หน้าต่างพรีวิวใหญ่ตรงกลาง • Canvas 600×600 px
+            </span>
+            <span id="featured-center-time" class="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-lg">
+              ปิดรับ 18:05 | ออกผล 18:30
+            </span>
+          </div>
+          <h2 id="featured-center-title" class="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
+            #35 ฮานอย ปกติ
+          </h2>
+        </div>
+
+        <!-- Zoom Toggle (Fit vs 100% 600px) -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button
+            id="btn-zoom-fit"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs border border-slate-200 text-xs font-bold transition cursor-pointer"
+          >
+            พอดีจอ (Fit)
+          </button>
+          <button
+            id="btn-zoom-100"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition cursor-pointer"
+          >
+            ขนาดจริง 100% (600px)
+          </button>
+        </div>
+      </div>
+
+      <!-- Centered 600x600 Canvas Stage -->
+      <div class="w-full overflow-x-auto py-2 flex justify-center">
+        <div
+          id="featured-canvas-frame"
+          class="w-full max-w-[540px] aspect-square rounded-2xl overflow-hidden border-2 border-slate-200 shadow-xl bg-red-950 transition-all duration-200 shrink-0"
+        >
+          <canvas
+            id="featured-center-canvas"
+            width="600"
+            height="600"
+            class="w-full h-full block"
+          ></canvas>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar for Featured Preview -->
+      <div class="max-w-2xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+        <button
+          id="btn-featured-copy"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl primary-red-btn text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          คัดลอกรูป
+        </button>
+        <button
+          id="btn-featured-save"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl amber-gold-btn text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          บันทึก PNG
+        </button>
+        <button
+          id="btn-featured-reroll"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-800 hover:text-red-800 text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          สุ่มเลขรายการนี้
+        </button>
+        <button
+          id="btn-featured-reset-card"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          รีเซ็ตเลขใบนี้
+        </button>
+      </div>
+    </section>
+
+    <!-- 57-Item Quick-Jump Checklist Bar -->
+    <section id="checklist-57-bar" class="clean-panel rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="audit-completeness-heading" class="text-base sm:text-lg font-bold text-slate-900">
+            ครบทั้ง 57 รายการ (#1–#57) • พร้อมตัวเลขครบ 57/57 ใบทันที
+          </h2>
+          <p class="text-xs text-slate-600">
+            คลิกชื่อรายการเพื่อเลือกแสดงบนหน้าต่างพรีวิวใหญ่ด้านบน และเลื่อนไปที่ใบนั้นในรายการด้านล่างทันที
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700">คอลัมน์ซ้าย #1–#29</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700">คอลัมน์ขวา #30–#57</span>
+        </div>
+      </div>
+
+      <div id="checklist-pills-container" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto thin-scroll pr-1"></div>
+    </section>
+
+    <!-- Editor Workbench & Controls -->
+    <section id="editor-workbench" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Randomizer Mode, +VIP Title, Flag & Date Controls -->
+      <div class="lg:col-span-6 clean-panel rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">ตั้งค่าชื่อหวย (+VIP) • โหมดสุ่มเลขคล้องกัน & วันที่</h2>
+            <p class="text-xs text-slate-600">แถวบนขึ้นต้นด้วยเลขวิ่งบน & แถวล่างขึ้นต้นด้วยเลขวิ่งล่าง • เลขท้ายคล้องกัน เรียงจากน้อยไปมาก • ไม่เบิ้ล</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer select-none">
+            <input
+              id="chk-keep-running"
+              type="checkbox"
+              class="w-4 h-4 rounded accent-red-700"
+            />
+            <span>คงเลขวิ่งเดิมไว้</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="btn-mode-linked"
+            type="button"
+            class="p-3 rounded-xl border-2 border-red-600 bg-red-50/80 text-left transition cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-bold text-slate-900">คล้องกันเรียงน้อยไปมาก (แนะนำ)</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-700 text-white">สูตรคล้องกัน</span>
+            </div>
+            <p class="text-[11px] text-slate-700 mt-1">
+              เช่น วิ่ง 2 → 20 26 29 และ วิ่ง 5 → 50 56 59 (เลขท้ายเหมือนกัน เรียงน้อยไปมาก ไม่เบิ้ล)
+            </p>
+          </button>
+
+          <button
+            id="btn-mode-same-tail"
+            type="button"
+            class="p-3 rounded-xl clean-subcard hover:border-slate-300 text-left transition cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-bold text-slate-900">คล้องท้ายเป๊ะทุกคู่เรียงน้อยไปมาก</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">รูดท้าย</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">
+              จับคู่เลขท้ายเดียวกันเป๊ะทั้ง 2 แถว เรียงจากน้อยไปมาก ไม่เบิ้ลซ้ำระวัง และวินสัมพันธ์กับเลขในใบ
+            </p>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+          <div class="sm:col-span-5">
+            <label for="select-active-item" class="block text-xs font-bold text-slate-800 mb-1">
+              เลือกรายการ (#1–#57)
+            </label>
+            <select
+              id="select-active-item"
+              class="w-full px-3 py-2.5 rounded-xl clean-input text-xs font-semibold"
+            ></select>
+          </div>
+
+          <div class="sm:col-span-4">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <label for="input-item-name" class="block text-xs font-bold text-slate-800">
+                ชื่อหวยบนหัวใบ
+              </label>
+              <label
+                for="chk-item-vip"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold cursor-pointer select-none"
+                title="ติ๊กเพื่อเพิ่ม +VIP ต่อท้ายชื่อหวยบนภาพ"
+              >
+                <input
+                  id="chk-item-vip"
+                  type="checkbox"
+                  class="w-3.5 h-3.5 rounded accent-red-700"
+                />
+                <span>+VIP</span>
+              </label>
+            </div>
+            <input
+              id="input-item-name"
+              type="text"
+              maxlength="32"
+              class="w-full px-3 py-2.5 rounded-xl clean-input text-xs font-bold"
+            />
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="select-item-flag" class="block text-xs font-bold text-slate-800 mb-1">
+              ธงวงกลมหัวใบ
+            </label>
+            <select
+              id="select-item-flag"
+              class="w-full px-2.5 py-2.5 rounded-xl clean-input text-xs font-semibold"
+            >
+              <option value="laos">ลาว</option>
+              <option value="japan">ญี่ปุ่น</option>
+              <option value="vietnam">เวียดนาม / ฮานอย</option>
+              <option value="china">จีน</option>
+              <option value="hongkong">ฮ่องกง</option>
+              <option value="taiwan">ไต้หวัน</option>
+              <option value="korea">เกาหลีใต้</option>
+              <option value="singapore">สิงคโปร์</option>
+              <option value="thailand">ไทย</option>
+              <option value="india">อินเดีย</option>
+              <option value="egypt">อียิปต์</option>
+              <option value="malaysia">มาเลเซีย</option>
+              <option value="uk">อังกฤษ</option>
+              <option value="germany">เยอรมัน</option>
+              <option value="russia">รัสเซีย</option>
+              <option value="usa">สหรัฐอเมริกา / ดาวโจนส์</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-3">
+            <label for="select-date-format" class="block text-xs font-bold text-slate-800 mb-1">
+              รูปแบบวันที่
+            </label>
+            <select
+              id="select-date-format"
+              class="w-full px-2.5 py-2 rounded-xl clean-input text-xs font-semibold"
+            >
+              <option value="BE2">DD/MM/YY (พ.ศ. 2 หลัก)</option>
+              <option value="AD4">DD/MM/YYYY (ค.ศ.)</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-4">
+            <label for="input-custom-date" class="block text-xs font-bold text-slate-800 mb-1">
+              วันที่มุมขวาล่าง
+            </label>
+            <input
+              id="input-custom-date"
+              type="text"
+              maxlength="20"
+              class="w-full px-3 py-2 rounded-xl clean-input text-xs font-bold"
+            />
+          </div>
+
+          <div class="sm:col-span-5 flex flex-wrap gap-1.5 justify-end">
+            <button
+              id="btn-sync-today-all"
+              type="button"
+              class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer"
+            >
+              ใช้วันนี้ทุกใบ
+            </button>
+            <button
+              id="btn-apply-date-all"
+              type="button"
+              class="px-2.5 py-2 rounded-xl primary-red-btn text-xs font-bold cursor-pointer"
+            >
+              ใช้วันที่นี้ทั้ง 57 ใบ
+            </button>
+          </div>
+        </div>
+
+        <!-- Background Themes, Persistent Uploads & Bottom-Left Brand/QR -->
+        <div class="pt-3 border-t border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">พื้นหลัง & โลโก้ / QR ด้านล่างซ้าย</h3>
+                <span
+                  id="panel-bg-persistence-badge"
+                  class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold"
+                >
+                  ยังไม่มีพื้นหลังที่บันทึกไว้ในเครื่อง
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">
+                อัปโหลดรูปพื้นหลังหรือ QR แล้วระบบจะจำค่าอัตโนมัติในเบราว์เซอร์
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-clear-saved-bg"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition cursor-pointer"
+              >
+                ล้างพื้นหลังที่จำไว้
+              </button>
+              <button
+                id="btn-clear-custom-bg"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition cursor-pointer"
+              >
+                ลบรูปพื้นหลังชั่วคราว
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <button
+              type="button"
+              data-bg="chinese-red"
+              class="bg-theme-btn p-2 rounded-xl border-2 border-red-600 bg-red-50/70 text-left transition cursor-pointer"
+            >
+              <div class="h-8 w-full rounded-lg mb-1 border border-slate-200" style="background: radial-gradient(circle at 52% 48%, #dc2626 0%, #991b1b 58%, #450a0a 100%);"></div>
+              <div class="text-[11px] font-bold text-slate-800 leading-tight">แดงมงคลจีน</div>
+            </button>
+
+            <button
+              type="button"
+              data-bg="melon-gold"
+              class="bg-theme-btn p-2 rounded-xl clean-subcard text-left transition cursor-pointer"
+            >
+              <div class="h-8 w-full rounded-lg mb-1 border border-slate-200" style="background: radial-gradient(circle at 50% 45%, #fef08a 0%, #f59e0b 65%, #b45309 100%);"></div>
+              <div class="text-[11px] font-bold text-slate-800 leading-tight">ทองแตงโม</div>
+            </button>
+
+            <button
+              type="button"
+              data-bg="sapphire-blue"
+              class="bg-theme-btn p-2 rounded-xl clean-subcard text-left transition cursor-pointer"
+            >
+              <div class="h-8 w-full rounded-lg mb-1 border border-slate-200" style="background: radial-gradient(circle at 50% 45%, #1d4ed8 0%, #1e3a8a 60%, #090d16 100%);"></div>
+              <div class="text-[11px] font-bold text-slate-800 leading-tight">น้ำเงินไพลิน</div>
+            </button>
+
+            <button
+              type="button"
+              data-bg="royal-purple"
+              class="bg-theme-btn p-2 rounded-xl clean-subcard text-left transition cursor-pointer"
+            >
+              <div class="h-8 w-full rounded-lg mb-1 border border-slate-200" style="background: radial-gradient(circle at 50% 45%, #7e22ce 0%, #581c87 60%, #2e1065 100%);"></div>
+              <div class="text-[11px] font-bold text-slate-800 leading-tight">ม่วงหรูหรา</div>
+            </button>
+
+            <button
+              type="button"
+              data-bg="emerald-green"
+              class="bg-theme-btn p-2 rounded-xl clean-subcard text-left transition cursor-pointer"
+            >
+              <div class="h-8 w-full rounded-lg mb-1 border border-slate-200" style="background: radial-gradient(circle at 50% 45%, #047857 0%, #064e3b 60%, #022c22 100%);"></div>
+              <div class="text-[11px] font-bold text-slate-800 leading-tight">เขียวมรกต</div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label
+              for="upload-custom-bg"
+              class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-red-50/50 hover:border-red-300 cursor-pointer text-xs font-bold text-slate-800 transition"
+            >
+              <span>อัปโหลดรูปพื้นหลังของคุณเอง</span>
+              <span class="px-2 py-0.5 rounded-md bg-red-700 text-white text-[11px] shrink-0">เลือกไฟล์</span>
+              <input id="upload-custom-bg" type="file" accept="image/*" class="hidden" />
+            </label>
+
+            <div class="flex items-center gap-2">
+              <label
+                for="upload-custom-qr"
+                class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-amber-50/60 hover:border-amber-300 cursor-pointer text-xs font-bold text-slate-800 transition"
+              >
+                <span>อัปโหลดรูป QR Code</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white text-[11px] shrink-0">เลือกไฟล์</span>
+                <input id="upload-custom-qr" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button
+                id="btn-clear-custom-qr"
+                type="button"
+                class="hidden px-2.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold cursor-pointer"
+              >
+                ล้าง QR
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label for="input-brand-name" class="block text-[11px] font-bold text-slate-700 mb-1">ชื่อแบรนด์ล่างซ้าย</label>
+              <input id="input-brand-name" type="text" maxlength="24" class="w-full px-2.5 py-1.5 rounded-xl clean-input text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="input-line-id" class="block text-[11px] font-bold text-slate-700 mb-1">LINE ID ด้านล่าง</label>
+              <input id="input-line-id" type="text" maxlength="24" class="w-full px-2.5 py-1.5 rounded-xl clean-input text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="input-tagline" class="block text-[11px] font-bold text-slate-700 mb-1">ข้อความกำกับด้านล่าง</label>
+              <input id="input-tagline" type="text" maxlength="32" class="w-full px-2.5 py-1.5 rounded-xl clean-input text-xs font-semibold" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Manual Number Editor for Active Card -->
+      <div class="lg:col-span-6 clean-panel rounded-3xl p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">แก้ไขตัวเลขใบที่เลือก</h2>
+          <p class="text-xs text-slate-600">3 ตัว (3 ชุด) • เลขวิ่งขาวใหญ่ (106px) บน/ล่าง + เลข 2 ตัว (แถวละ 3 ชุดเรียงน้อยไปมาก) • ระวังเบิ้ลขาวใหญ่ (66px) • วิน (6 หลัก)</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">เลข 3 ตัว (3 ชุด)</label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <input id="edit-trio-0" type="text" maxlength="3" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+            <input id="edit-trio-1" type="text" maxlength="3" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+            <input id="edit-trio-2" type="text" maxlength="3" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
+          <label class="block text-xs font-bold text-slate-800">แถวที่ 1: เลขวิ่งบน + 2 ตัว (3 ชุดขึ้นต้นด้วยเลขวิ่งบน เรียงน้อยไปมาก)</label>
+          <div class="grid grid-cols-4 gap-2">
+            <input id="edit-run-top" type="text" maxlength="1" title="เลขวิ่งบน (ตัวเลขสีขาว 106px)" class="px-2 py-2.5 rounded-xl border-2 border-red-600 bg-white text-red-800 text-center font-bold text-base" />
+            <input id="edit-top-pair-0" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+            <input id="edit-top-pair-1" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+            <input id="edit-top-pair-2" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
+          <label class="block text-xs font-bold text-slate-800">แถวที่ 2: เลขวิ่งล่าง + 2 ตัว (3 ชุดขึ้นต้นด้วยเลขวิ่งล่าง เรียงน้อยไปมาก)</label>
+          <div class="grid grid-cols-4 gap-2">
+            <input id="edit-run-bottom" type="text" maxlength="1" title="เลขวิ่งล่าง (ตัวเลขสีขาว 106px)" class="px-2 py-2.5 rounded-xl border-2 border-red-600 bg-white text-red-800 text-center font-bold text-base" />
+            <input id="edit-bot-pair-0" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+            <input id="edit-bot-pair-1" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+            <input id="edit-bot-pair-2" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
+            <label class="block text-xs font-bold text-slate-800">ระวัง (เลขเบิ้ลสีขาวใหญ่ 66px 2 ชุด)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="edit-caution-1" type="text" maxlength="2" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+              <input id="edit-caution-2" type="text" maxlength="2" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
+            <label class="block text-xs font-bold text-slate-800">วิน (เลข 6 หลักสัมพันธ์กับเลขในใบ)</label>
+            <input id="edit-win-6" type="text" maxlength="6" class="w-full px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base tracking-widest" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 57 Lottery Cards Grid (#1 to #57) -->
+    <section id="cards-57-grid" class="clean-panel rounded-3xl p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-bold text-slate-900">
+            ใบแนวทางครบทั้ง 57 รายการ (#1 – #57)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            ทุกใบเรนเดอร์สดบน Canvas 600×600 px ด้วยฟอนต์ Pridi — แก้ไขตัวเลข ชื่อหวย หรือติ๊ก +VIP ได้โดยตรงในการ์ดแต่ละใบ
+          </p>
+        </div>
+        <div id="visible-count-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800">
+          แสดง 57 / 57 รายการ
+        </div>
+      </div>
+
+      <div id="cards-57-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <script>
+    // Pridi font family used strictly inside the 600x600 HTML5 Canvas cards
+    const PRIDI_FONT_STACK = "'Pridi', 'Noto Sans Thai', 'Leelawadee UI', Tahoma, sans-serif";
+    const STORAGE_KEY_PERSIST = 'banphet_57_persistent_bg_qr_v1';
+
+    const BG_THEMES = {
+      'chinese-red': {
+        label: 'แดงมงคลจีน (หลัก)',
+        centerColor: '#dc2626',
+        midColor: '#991b1b',
+        edgeColor: '#450a0a',
+        rayColor: 'rgba(254, 215, 170, 0.08)',
+        goldText: '#ffd426'
+      },
+      'melon-gold': {
+        label: 'ทองแตงโม',
+        centerColor: '#fef08a',
+        midColor: '#f59e0b',
+        edgeColor: '#b45309',
+        rayColor: 'rgba(255, 255, 255, 0.16)',
+        goldText: '#fffbeb'
+      },
+      'sapphire-blue': {
+        label: 'น้ำเงินไพลิน',
+        centerColor: '#1d4ed8',
+        midColor: '#1e3a8a',
+        edgeColor: '#090d16',
+        rayColor: 'rgba(147, 197, 253, 0.10)',
+        goldText: '#ffd000'
+      },
+      'royal-purple': {
+        label: 'ม่วงหรูหรา',
+        centerColor: '#7e22ce',
+        midColor: '#581c87',
+        edgeColor: '#2e1065',
+        rayColor: 'rgba(233, 213, 255, 0.10)',
+        goldText: '#ffd000'
+      },
+      'emerald-green': {
+        label: 'เขียวมรกต',
+        centerColor: '#047857',
+        midColor: '#064e3b',
+        edgeColor: '#022c22',
+        rayColor: 'rgba(167, 243, 208, 0.10)',
+        goldText: '#ffd000'
+      }
+    };
+
+    // Exact 57 lottery items (1..57) from "บ้านเพชร จันทร์-ศุกร์"
+    const SCHEDULE_57 = [
+      { id: 'item-01', no: 1, col: 'L', name: 'ลาว Extra', close: '08:20', result: '08:30', flag: 'laos' },
+      { id: 'item-02', no: 2, col: 'L', name: 'นิเคอิเช้า VIP', close: '08:55', result: '09:05', flag: 'japan' },
+      { id: 'item-03', no: 3, col: 'L', name: 'ฮานอยอาเซียน', close: '09:05', result: '09:30', flag: 'vietnam' },
+      { id: 'item-04', no: 4, col: 'L', name: 'นิเคอิ เช้า', close: '09:20', result: '09:30', flag: 'japan' },
+      { id: 'item-05', no: 5, col: 'L', name: 'จีนเช้า VIP', close: '09:55', result: '10:05', flag: 'china' },
+      { id: 'item-06', no: 6, col: 'L', name: 'จีนเช้า', close: '10:15', result: '10:30', flag: 'china' },
+      { id: 'item-07', no: 7, col: 'L', name: 'ลาวทีวี', close: '10:20', result: '10:30', flag: 'laos' },
+      { id: 'item-08', no: 8, col: 'L', name: 'ฮั่งเส็งเช้า VIP', close: '10:25', result: '10:35', flag: 'hongkong' },
+      { id: 'item-09', no: 9, col: 'L', name: 'ฮั่งเส็ง เช้า', close: '10:50', result: '11:00', flag: 'hongkong' },
+      { id: 'item-10', no: 10, col: 'L', name: 'ฮานอย HD', close: '11:05', result: '11:30', flag: 'vietnam' },
+      { id: 'item-11', no: 11, col: 'L', name: 'ไต้หวัน VIP', close: '11:25', result: '11:35', flag: 'taiwan' },
+      { id: 'item-12', no: 12, col: 'L', name: 'ไต้หวัน', close: '12:05', result: '12:35', flag: 'taiwan' },
+      { id: 'item-13', no: 13, col: 'L', name: 'ฮานอยสตาร์', close: '12:05', result: '12:30', flag: 'vietnam' },
+      { id: 'item-14', no: 14, col: 'L', name: 'เกาหลี VIP', close: '12:25', result: '12:35', flag: 'korea' },
+      { id: 'item-15', no: 15, col: 'L', name: 'เกาหลี', close: '12:40', result: '13:35', flag: 'korea' },
+      { id: 'item-16', no: 16, col: 'L', name: 'นิเคอิ บ่าย', close: '12:50', result: '13:30', flag: 'japan' },
+      { id: 'item-17', no: 17, col: 'L', name: 'นิเคอิบ่าย VIP', close: '13:15', result: '13:25', flag: 'japan' },
+      { id: 'item-18', no: 18, col: 'L', name: 'ลาว HD', close: '13:35', result: '13:45', flag: 'laos' },
+      { id: 'item-19', no: 19, col: 'L', name: 'จีน บ่าย', close: '13:40', result: '14:00', flag: 'china' },
+      { id: 'item-20', no: 20, col: 'L', name: 'ฮานอย TV', close: '14:05', result: '14:30', flag: 'vietnam' },
+      { id: 'item-21', no: 21, col: 'L', name: 'จีนบ่าย VIP', close: '14:15', result: '14:25', flag: 'china' },
+      { id: 'item-22', no: 22, col: 'L', name: 'ฮั่งเส็ง บ่าย', close: '14:50', result: '15:10', flag: 'hongkong' },
+      { id: 'item-23', no: 23, col: 'L', name: 'ฮั่งเส็งบ่าย VIP', close: '15:15', result: '15:25', flag: 'hongkong' },
+      { id: 'item-24', no: 24, col: 'L', name: 'ลาว สตาร์', close: '15:35', result: '15:45', flag: 'laos' },
+      { id: 'item-25', no: 25, col: 'L', name: 'สิงคโปร์', close: '15:50', result: '16:25', flag: 'singapore' },
+      { id: 'item-26', no: 26, col: 'L', name: 'ไทยเย็น', close: '15:55', result: '16:40', flag: 'thailand' },
+      { id: 'item-27', no: 27, col: 'L', name: 'ฮานอย กาชาต', close: '16:05', result: '16:30', flag: 'vietnam' },
+      { id: 'item-28', no: 28, col: 'L', name: 'อินเดีย', close: '16:45', result: '17:05', flag: 'india' },
+      { id: 'item-29', no: 29, col: 'L', name: 'สิงคโปร์ VIP', close: '16:55', result: '17:05', flag: 'singapore' },
+
+      { id: 'item-30', no: 30, col: 'R', name: 'อียิปต์ (อา-พฤ)', close: '17:05', result: '20:00', flag: 'egypt' },
+      { id: 'item-31', no: 31, col: 'R', name: 'ฮานอย สามัคคี', close: '17:05', result: '17:30', flag: 'vietnam' },
+      { id: 'item-32', no: 32, col: 'R', name: 'ฮานอย พิเศษ', close: '17:05', result: '17:30', flag: 'vietnam' },
+      { id: 'item-33', no: 33, col: 'R', name: 'อินเดีย VIP', close: '17:30', result: '17:45', flag: 'india' },
+      { id: 'item-34', no: 34, col: 'R', name: 'มาเลเซีย (พ.ส.อา)', close: '18:05', result: '18:30', flag: 'malaysia' },
+      { id: 'item-35', no: 35, col: 'R', name: 'ฮานอย ปกติ', close: '18:05', result: '18:30', flag: 'vietnam' },
+      { id: 'item-36', no: 36, col: 'R', name: 'ฮานอย พัฒนา', close: '19:05', result: '19:30', flag: 'vietnam' },
+      { id: 'item-37', no: 37, col: 'R', name: 'ฮานอย VIP', close: '19:05', result: '19:30', flag: 'vietnam' },
+      { id: 'item-38', no: 38, col: 'R', name: 'ลาวพัฒนา (จ.พ.ศ)', close: '20:15', result: '20:30', flag: 'laos' },
+      { id: 'item-39', no: 39, col: 'R', name: 'ลาวสามัคคี', close: '20:15', result: '20:30', flag: 'laos' },
+      { id: 'item-40', no: 40, col: 'R', name: 'ลาวอาเซียน', close: '20:50', result: '21:00', flag: 'laos' },
+      { id: 'item-41', no: 41, col: 'R', name: 'ลาว VIP', close: '21:15', result: '21:30', flag: 'laos' },
+      { id: 'item-42', no: 42, col: 'R', name: 'ลาวสามัคคี VIP', close: '21:20', result: '21:30', flag: 'laos' },
+      { id: 'item-43', no: 43, col: 'R', name: 'ลาวสตาร์ VIP', close: '21:40', result: '22:00', flag: 'laos' },
+      { id: 'item-44', no: 44, col: 'R', name: 'อังกฤษ VIP', close: '21:40', result: '21:50', flag: 'uk' },
+      { id: 'item-45', no: 45, col: 'R', name: 'อังกฤษ', close: '22:10', result: '22:35', flag: 'uk' },
+      { id: 'item-46', no: 46, col: 'R', name: 'เยอรมัน', close: '22:10', result: '22:50', flag: 'germany' },
+      { id: 'item-47', no: 47, col: 'R', name: 'รัสเซีย', close: '22:25', result: '22:50', flag: 'russia' },
+      { id: 'item-48', no: 48, col: 'R', name: 'เยอรมัน VIP', close: '22:40', result: '22:50', flag: 'germany' },
+      { id: 'item-49', no: 49, col: 'R', name: 'รัสเซีย VIP', close: '23:40', result: '23:50', flag: 'russia' },
+      { id: 'item-50', no: 50, col: 'R', name: 'ฮานอย EXTRA', close: '22:05', result: '22:30', flag: 'vietnam' },
+      { id: 'item-51', no: 51, col: 'R', name: 'ลาว กาชาด', close: '23:20', result: '23:30', flag: 'laos' },
+      { id: 'item-52', no: 52, col: 'R', name: 'ดาวโจนส์ VIP', close: '00:05', result: '00:30', flag: 'usa' },
+      { id: 'item-53', no: 53, col: 'R', name: 'ดาวโจนส์ สตาร์', close: '00:55', result: '01:30', flag: 'usa' },
+      { id: 'item-54', no: 54, col: 'R', name: 'ดาวโจนส์', close: '01:00', result: '04:05', flag: 'usa' },
+      { id: 'item-55', no: 55, col: 'R', name: 'ลาวประตูชัย', close: '01:00', result: '05:45', flag: 'laos' },
+      { id: 'item-56', no: 56, col: 'R', name: 'ลาวสันติภาพ', close: '01:00', result: '06:45', flag: 'laos' },
+      { id: 'item-57', no: 57, col: 'R', name: 'ประชาชนลาว', close: '01:00', result: '07:45', flag: 'laos' }
+    ];
+
+    /**
+     * Formats current Asia/Bangkok date as DD/MM/YY (Buddhist Era 2-digit) or DD/MM/YYYY (AD).
+     */
+    function getFormattedLiveDate(format = 'BE2') {
+      try {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Bangkok',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        }).formatToParts(now);
+
+        const day = parts.find((p) => p.type === 'day')?.value || '01';
+        const month = parts.find((p) => p.type === 'month')?.value || '01';
+        const adYear = parseInt(parts.find((p) => p.type === 'year')?.value || '2026', 10);
+
+        if (format === 'AD4') {
+          return `${day}/${month}/${String(adYear).padStart(4, '0')}`;
+        }
+        const beYear2 = String((adYear + 543) % 100).padStart(2, '0');
+        return `${day}/${month}/${beYear2}`;
+      } catch (_err) {
+        return '28/11/69';
+      }
+    }
+
+    // Deterministic PRNG (Mulberry32) for repeatable initial card values
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pickDistinctDigits(count, exclude = [], rng = Math.random) {
+      const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !exclude.includes(d));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count);
+    }
+
+    /**
+     * Derives the 6-digit "วิน" string strictly from the digits distributed across the card's
+     * numbers (runTop, runBottom, topPairs, botPairs, trio1..3) so every digit in win6
+     * matches the numbers shown on the sheet.
+     */
+    function deriveWin6FromDistributedNumbers(runTop, runBottom, topPairs, botPairs, trios, rng = Math.random) {
+      const orderedUnique = [];
+      const pushChar = (ch) => {
+        if (/^\d$/.test(ch) && !orderedUnique.includes(ch)) {
+          orderedUnique.push(ch);
+        }
+      };
+
+      pushChar(String(runTop));
+      pushChar(String(runBottom));
+      topPairs.forEach((p) => String(p).split('').forEach(pushChar));
+      botPairs.forEach((p) => String(p).split('').forEach(pushChar));
+      trios.forEach((t) => String(t).split('').forEach(pushChar));
+
+      while (orderedUnique.length < 6) {
+        const extra = pickDistinctDigits(1, orderedUnique.map(Number), rng)[0];
+        orderedUnique.push(String(extra));
+      }
+
+      return orderedUnique.slice(0, 6).join('');
+    }
+
+    /**
+     * Generates a complete number set with matched two-row structure:
+     * - Row 1 has `runTop` and 3 two-digit numbers (`topPairs`) all starting with `runTop`
+     *   (e.g., runTop=2 -> 20, 26, 29), sorted ascending numerically.
+     * - Row 2 has `runBottom` and 3 two-digit numbers (`botPairs`) all starting with `runBottom`
+     *   (e.g., runBottom=5 -> 50, 56, 59), sorted ascending numerically.
+     * - Trailing units digits are harmonized across Row 1 and Row 2 (e.g., 0, 6, 9 -> 20, 26, 29
+     *   and 50, 56, 59; or in 'linked' mode sharing matched trailing digits across both rows).
+     * - No double digits (e.g., no 22 or 55) and no duplicates with caution numbers (`caution1`, `caution2`).
+     * - "วิน" (win6) is derived strictly from the digits distributed across the card.
+     */
+    function generateNumberSet(mode = 'linked', existingRun = null, rng = Math.random) {
+      let d1;
+      let d2;
+
+      if (
+        existingRun &&
+        /^\d$/.test(String(existingRun.runTop || '')) &&
+        /^\d$/.test(String(existingRun.runBottom || ''))
+      ) {
+        d1 = parseInt(existingRun.runTop, 10);
+        d2 = parseInt(existingRun.runBottom, 10);
+        if (d1 === d2) {
+          d2 = pickDistinctDigits(1, [d1], rng)[0];
+        }
+      } else {
+        const pair = pickDistinctDigits(2, [], rng);
+        d1 = pair[0];
+        d2 = pair[1];
+      }
+
+      // Caution double numbers use d1d1 and d2d2; no two-digit pair may be a double or match caution
+      const caution1 = `${d1}${d1}`;
+      const caution2 = `${d2}${d2}`;
+      const forbiddenSet = new Set([caution1, caution2]);
+
+      // Choose 3 distinct trailing units digits (excluding d1 and d2 so neither row ever produces a double)
+      const sharedTails = pickDistinctDigits(3, [d1, d2], rng).sort((a, b) => a - b);
+
+      let topPairs;
+      let botPairs;
+
+      if (mode === 'same-tail') {
+        // Exact same sorted trailing digits across all 3 pairs in both Row 1 and Row 2
+        topPairs = sharedTails
+          .map((t) => `${d1}${t}`)
+          .filter((p) => !forbiddenSet.has(p) && p[0] !== p[1])
+          .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+        botPairs = sharedTails
+          .map((t) => `${d2}${t}`)
+          .filter((p) => !forbiddenSet.has(p) && p[0] !== p[1])
+          .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      } else {
+        // Linked mode ("คล้องกันเรียงน้อยไปมาก"):
+        // Both rows use harmonized trailing digits (e.g., 0, 6, 9 -> 20, 26, 29 and 50, 56, 59),
+        // with every pair starting with its respective run digit and sorted ascending
+        const topTails = [...sharedTails].sort((a, b) => a - b);
+        const botTails = [...sharedTails].sort((a, b) => a - b);
+
+        topPairs = topTails
+          .map((t) => `${d1}${t}`)
+          .filter((p) => !forbiddenSet.has(p) && p[0] !== p[1])
+          .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+        botPairs = botTails
+          .map((t) => `${d2}${t}`)
+          .filter((p) => !forbiddenSet.has(p) && p[0] !== p[1])
+          .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      }
+
+      // Guarantee 3 valid non-double pairs per row even under edge inputs
+      while (topPairs.length < 3) {
+        const extraTail = pickDistinctDigits(1, [d1, d2, ...topPairs.map((x) => parseInt(x[1], 10))], rng)[0];
+        const cand = `${d1}${extraTail}`;
+        if (!forbiddenSet.has(cand) && cand[0] !== cand[1] && !topPairs.includes(cand)) {
+          topPairs.push(cand);
+        }
+      }
+      topPairs = topPairs.slice(0, 3).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+      while (botPairs.length < 3) {
+        const extraTail = pickDistinctDigits(1, [d1, d2, ...botPairs.map((x) => parseInt(x[1], 10))], rng)[0];
+        const cand = `${d2}${extraTail}`;
+        if (!forbiddenSet.has(cand) && cand[0] !== cand[1] && !botPairs.includes(cand)) {
+          botPairs.push(cand);
+        }
+      }
+      botPairs = botPairs.slice(0, 3).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+      // Build 3-digit numbers using digits harmonized with the distributed set
+      const tailA = parseInt(topPairs[0][1], 10);
+      const tailB = parseInt(topPairs[1][1], 10);
+      const tailC = parseInt(botPairs[2][1], 10);
+      const fillerDigits = pickDistinctDigits(2, [d1, d2, tailA, tailB, tailC], rng);
+
+      const trio1 = `${fillerDigits[0]}${d1}${tailA}`;
+      const trio2 = `${d1}${tailB}${d2}`;
+      const trio3 = `${d2}${tailC}${fillerDigits[1]}`;
+
+      const win6 = deriveWin6FromDistributedNumbers(
+        d1,
+        d2,
+        topPairs,
+        botPairs,
+        [trio1, trio2, trio3],
+        rng
+      );
+
+      return {
+        runTop: String(d1),
+        runBottom: String(d2),
+        trio1,
+        trio2,
+        trio3,
+        topPairs,
+        botPairs,
+        caution1,
+        caution2,
+        win6
+      };
+    }
+
+    function createInitialCardsMap(dateStr) {
+      const map = {};
+      SCHEDULE_57.forEach((sched, idx) => {
+        const rng = mulberry32(20261128 + (idx + 1) * 7919);
+        const nums = generateNumberSet('linked', null, rng);
+        map[sched.id] = {
+          customName: sched.name,
+          isVip: false,
+          flag: sched.flag,
+          dateStr,
+          ...nums
+        };
+      });
+      return map;
+    }
+
+    const initialDateStr = getFormattedLiveDate('BE2');
+
+    const state = {
+      activeItemId: 'item-35',
+      previewZoom: 'fit', // 'fit' | '100'
+      randomMode: 'linked', // 'linked' | 'same-tail'
+      keepRunning: false,
+      bgTheme: 'chinese-red',
+      customBgUrl: '',
+      customBgImage: null,
+      customQrUrl: '',
+      customQrImage: null,
+      hasSavedCustomBg: false,
+      hasSavedCustomQr: false,
+      hideBuiltInBranding: false,
+      brandName: 'บ้านหวย พันล้าน',
+      lineId: '@696ywapk',
+      tagline: 'รับฝากแทงหวยทุกชนิด',
+      dateFormat: 'BE2',
+      dateStr: initialDateStr,
+      manualDateOverride: false,
+      searchQuery: '',
+      cardsById: createInitialCardsMap(initialDateStr)
+    };
+
+    /**
+     * Builds the display title for a card, cleanly appending "+VIP" when `cardData.isVip` is enabled
+     * without duplicating "+VIP" or mutating the stored base title.
+     */
+    function getCardDisplayTitle(sched, cardData) {
+      const base = String(cardData?.customName || sched.name).trim() || sched.name;
+      if (cardData?.isVip) {
+        if (/\+VIP$/i.test(base)) return base;
+        return `${base} +VIP`;
+      }
+      return base;
+    }
+
+    /**
+     * Compresses an uploaded image via an offscreen canvas to fit comfortably inside localStorage quota.
+     */
+    function compressImageToDataUrl(img, maxDim = 960, quality = 0.82, mimeType = 'image/jpeg') {
+      try {
+        const w = img.naturalWidth || img.width || 600;
+        const h = img.naturalHeight || img.height || 600;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const targetW = Math.max(1, Math.round(w * scale));
+        const targetH = Math.max(1, Math.round(h * scale));
+
+        const c = document.createElement('canvas');
+        c.width = targetW;
+        c.height = targetH;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        return c.toDataURL(mimeType, quality);
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    /**
+     * Persists background image, custom QR image, theme, and branding fields to localStorage,
+     * falling back to automatic canvas compression if QuotaExceededError occurs.
+     */
+    function savePersistentAssetsToStorage(rawBgUrl = null, rawQrUrl = null, imgForBg = null, imgForQr = null) {
+      const candidateBg = rawBgUrl !== null ? rawBgUrl : state.customBgUrl;
+      const candidateQr = rawQrUrl !== null ? rawQrUrl : state.customQrUrl;
+
+      const buildPayload = (bgVal, qrVal) =>
+        JSON.stringify({
+          bgTheme: state.bgTheme,
+          customBgUrl: bgVal || '',
+          customQrUrl: qrVal || '',
+          hideBuiltInBranding: Boolean(state.hideBuiltInBranding),
+          brandName: state.brandName || 'บ้านหวย พันล้าน',
+          lineId: state.lineId || '@696ywapk',
+          tagline: state.tagline || 'รับฝากแทงหวยทุกชนิด'
+        });
+
+      try {
+        localStorage.setItem(STORAGE_KEY_PERSIST, buildPayload(candidateBg, candidateQr));
+        state.hasSavedCustomBg = Boolean(candidateBg);
+        state.hasSavedCustomQr = Boolean(candidateQr);
+        return { ok: true, compressed: false };
+      } catch (_quotaErr) {
+        let shrunkBg = candidateBg;
+        let shrunkQr = candidateQr;
+        let didCompress = false;
+
+        if (candidateBg && imgForBg) {
+          shrunkBg =
+            compressImageToDataUrl(imgForBg, 800, 0.76, 'image/jpeg') ||
+            compressImageToDataUrl(imgForBg, 600, 0.65, 'image/jpeg') ||
+            '';
+          didCompress = true;
+        }
+        if (candidateQr && imgForQr) {
+          shrunkQr =
+            compressImageToDataUrl(imgForQr, 360, 0.82, 'image/jpeg') ||
+            candidateQr;
+          didCompress = true;
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY_PERSIST, buildPayload(shrunkBg, shrunkQr));
+          if (shrunkBg && rawBgUrl !== null) {
+            state.customBgUrl = shrunkBg;
+            const reloaded = new Image();
+            reloaded.onload = () => {
+              state.customBgImage = reloaded;
+              renderAll();
+            };
+            reloaded.src = shrunkBg;
+          }
+          if (shrunkQr && rawQrUrl !== null) {
+            state.customQrUrl = shrunkQr;
+            const reloadedQr = new Image();
+            reloadedQr.onload = () => {
+              state.customQrImage = reloadedQr;
+              renderAll();
+            };
+            reloadedQr.src = shrunkQr;
+          }
+          state.hasSavedCustomBg = Boolean(shrunkBg);
+          state.hasSavedCustomQr = Boolean(shrunkQr);
+          return { ok: true, compressed: didCompress };
+        } catch (_secondErr) {
+          return { ok: false, compressed: didCompress };
+        }
+      }
+    }
+
+    function loadPersistentAssetsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PERSIST);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+
+        if (parsed.bgTheme && BG_THEMES[parsed.bgTheme]) {
+          state.bgTheme = parsed.bgTheme;
+        }
+        if (typeof parsed.hideBuiltInBranding === 'boolean') {
+          state.hideBuiltInBranding = parsed.hideBuiltInBranding;
+        }
+        if (typeof parsed.brandName === 'string' && parsed.brandName.trim()) {
+          state.brandName = parsed.brandName;
+        }
+        if (typeof parsed.lineId === 'string' && parsed.lineId.trim()) {
+          state.lineId = parsed.lineId;
+        }
+        if (typeof parsed.tagline === 'string' && parsed.tagline.trim()) {
+          state.tagline = parsed.tagline;
+        }
+
+        if (typeof parsed.customBgUrl === 'string' && parsed.customBgUrl.startsWith('data:image/')) {
+          state.customBgUrl = parsed.customBgUrl;
+          state.hasSavedCustomBg = true;
+          const img = new Image();
+          img.onload = () => {
+            state.customBgImage = img;
+            renderAll();
+          };
+          img.src = parsed.customBgUrl;
+        }
+
+        if (typeof parsed.customQrUrl === 'string' && parsed.customQrUrl.startsWith('data:image/')) {
+          state.customQrUrl = parsed.customQrUrl;
+          state.hasSavedCustomQr = true;
+          const qrImg = new Image();
+          qrImg.onload = () => {
+            state.customQrImage = qrImg;
+            renderAll();
+          };
+          qrImg.src = parsed.customQrUrl;
+        }
+      } catch (_err) {
+        // Ignore storage read errors
+      }
+    }
+
+    function clearSavedBackgroundAndQrFromStorage() {
+      state.customBgUrl = '';
+      state.customBgImage = null;
+      state.customQrUrl = '';
+      state.customQrImage = null;
+      state.hasSavedCustomBg = false;
+      state.hasSavedCustomQr = false;
+      state.bgTheme = 'chinese-red';
+      try {
+        localStorage.removeItem(STORAGE_KEY_PERSIST);
+      } catch (_err) {}
+    }
+
+    function getScheduleById(id) {
+      return SCHEDULE_57.find((s) => s.id === id) || SCHEDULE_57[0];
+    }
+
+    /**
+     * Synchronously guarantees every card (#1-#57) has complete, non-empty numbers
+     * (trio1, trio2, trio3, runTop, topPairs [3], runBottom, botPairs [3], caution1, caution2, win6).
+     */
+    function ensureAll57NumbersInitialized() {
+      const fallbackDate = state.dateStr || getFormattedLiveDate(state.dateFormat);
+      SCHEDULE_57.forEach((sched, idx) => {
+        const rng = mulberry32(20261128 + (idx + 1) * 7919);
+        const fallbackSet = generateNumberSet('linked', null, rng);
+
+        if (!state.cardsById[sched.id]) {
+          state.cardsById[sched.id] = {
+            customName: sched.name,
+            isVip: false,
+            flag: sched.flag,
+            dateStr: fallbackDate,
+            ...fallbackSet
+          };
+        }
+
+        const c = state.cardsById[sched.id];
+        if (!c.customName || !String(c.customName).trim()) c.customName = sched.name;
+        if (typeof c.isVip !== 'boolean') c.isVip = false;
+        if (!c.flag) c.flag = sched.flag;
+        if (!c.dateStr || !String(c.dateStr).trim()) c.dateStr = fallbackDate;
+
+        if (!c.runTop || !String(c.runTop).trim()) c.runTop = fallbackSet.runTop;
+        if (!c.runBottom || !String(c.runBottom).trim()) c.runBottom = fallbackSet.runBottom;
+
+        if (!c.trio1 || !String(c.trio1).trim()) c.trio1 = fallbackSet.trio1;
+        if (!c.trio2 || !String(c.trio2).trim()) c.trio2 = fallbackSet.trio2;
+        if (!c.trio3 || !String(c.trio3).trim()) c.trio3 = fallbackSet.trio3;
+
+        if (!Array.isArray(c.topPairs) || c.topPairs.length !== 3) {
+          c.topPairs = [...fallbackSet.topPairs];
+        } else {
+          c.topPairs = c.topPairs.map((v, i) => (v && String(v).trim() ? String(v) : fallbackSet.topPairs[i]));
+        }
+
+        if (!Array.isArray(c.botPairs) || c.botPairs.length !== 3) {
+          c.botPairs = [...fallbackSet.botPairs];
+        } else {
+          c.botPairs = c.botPairs.map((v, i) => (v && String(v).trim() ? String(v) : fallbackSet.botPairs[i]));
+        }
+
+        if (!c.caution1 || !String(c.caution1).trim()) c.caution1 = fallbackSet.caution1;
+        if (!c.caution2 || !String(c.caution2).trim()) c.caution2 = fallbackSet.caution2;
+        if (!c.win6 || !String(c.win6).trim()) c.win6 = fallbackSet.win6;
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      if (toastTimer) clearTimeout(toastTimer);
+
+      const palette = {
+        success: 'bg-white text-emerald-900 border-emerald-300',
+        error: 'bg-white text-red-900 border-red-300',
+        info: 'bg-white text-slate-900 border-slate-300'
+      };
+
+      el.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 ${palette[type] || palette.info}`;
+      el.textContent = message;
+      el.classList.remove('hidden');
+
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function openImageModal(dataUrl, title, subtitle) {
+      const modal = document.getElementById('image-preview-modal');
+      const img = document.getElementById('modal-preview-img');
+      const link = document.getElementById('modal-download-link');
+      const titleEl = document.getElementById('modal-preview-title');
+      const subEl = document.getElementById('modal-preview-subtitle');
+
+      img.src = dataUrl;
+      link.href = dataUrl;
+      link.download = `${title.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_') || 'lottery-card'}.png`;
+      titleEl.textContent = title;
+      if (subtitle) subEl.textContent = subtitle;
+
+      modal.classList.remove('hidden');
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCircularFlag(ctx, flagCode, cx, cy, radius) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.closePath();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#111827';
+      ctx.stroke();
+
+      const innerR = radius - 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.clip();
+
+      const x = cx - innerR;
+      const y = cy - innerR;
+      const w = innerR * 2;
+      const h = innerR * 2;
+
+      switch (flagCode) {
+        case 'usa': {
+          const stripes = 7;
+          const sh = h / stripes;
+          for (let i = 0; i < stripes; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#dc2626' : '#ffffff';
+            ctx.fillRect(x, y + i * sh, w, sh + 0.6);
+          }
+          ctx.fillStyle = '#1d4ed8';
+          ctx.fillRect(x, y, w * 0.52, h * 0.56);
+          ctx.fillStyle = '#ffffff';
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              ctx.beginPath();
+              ctx.arc(x + w * (0.11 + c * 0.14), y + h * (0.12 + r * 0.15), 2.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          break;
+        }
+        case 'vietnam': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h);
+          drawStar(ctx, cx, cy, 5, innerR * 0.52, innerR * 0.22, '#facc15');
+          break;
+        }
+        case 'laos': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h * 0.25);
+          ctx.fillRect(x, y + h * 0.75, w, h * 0.25);
+          ctx.fillStyle = '#1d4ed8';
+          ctx.fillRect(x, y + h * 0.25, w, h * 0.5);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'japan': {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'china': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h);
+          drawStar(ctx, x + w * 0.28, y + h * 0.34, 5, innerR * 0.24, innerR * 0.1, '#facc15');
+          drawStar(ctx, x + w * 0.52, y + h * 0.2, 5, innerR * 0.08, innerR * 0.03, '#facc15');
+          drawStar(ctx, x + w * 0.58, y + h * 0.34, 5, innerR * 0.08, innerR * 0.03, '#facc15');
+          drawStar(ctx, x + w * 0.52, y + h * 0.48, 5, innerR * 0.08, innerR * 0.03, '#facc15');
+          break;
+        }
+        case 'hongkong': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = '#ffffff';
+          for (let p = 0; p < 5; p++) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((p * Math.PI * 2) / 5 - Math.PI / 2);
+            ctx.beginPath();
+            ctx.ellipse(0, -innerR * 0.34, innerR * 0.11, innerR * 0.26, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          break;
+        }
+        case 'taiwan': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(x, y, w * 0.52, h * 0.52);
+          drawStar(ctx, x + w * 0.26, y + h * 0.26, 12, innerR * 0.2, innerR * 0.09, '#ffffff');
+          break;
+        }
+        case 'korea': {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR * 0.34, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR * 0.34, 0, Math.PI);
+          ctx.fill();
+          break;
+        }
+        case 'singapore': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h * 0.5);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y + h * 0.5, w, h * 0.5);
+          ctx.beginPath();
+          ctx.arc(x + w * 0.36, y + h * 0.26, innerR * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'thailand': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h * 0.18);
+          ctx.fillRect(x, y + h * 0.82, w, h * 0.18);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y + h * 0.18, w, h * 0.16);
+          ctx.fillRect(x, y + h * 0.66, w, h * 0.16);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(x, y + h * 0.34, w, h * 0.32);
+          break;
+        }
+        case 'india': {
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(x, y, w, h / 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y + h / 3, w, h / 3);
+          ctx.fillStyle = '#16a34a';
+          ctx.fillRect(x, y + (h * 2) / 3, w, h / 3 + 1);
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR * 0.18, 0, Math.PI * 2);
+          ctx.stroke();
+          break;
+        }
+        case 'egypt': {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, w, h / 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y + h / 3, w, h / 3);
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(x, y + (h * 2) / 3, w, h / 3 + 1);
+          ctx.fillStyle = '#eab308';
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'malaysia': {
+          const mStripes = 6;
+          const msh = h / mStripes;
+          for (let i = 0; i < mStripes; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#dc2626' : '#ffffff';
+            ctx.fillRect(x, y + i * msh, w, msh + 0.6);
+          }
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(x, y, w * 0.5, h * 0.55);
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(x + w * 0.25, y + h * 0.28, innerR * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'uk': {
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(x, y, w, h);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + w, y + h);
+          ctx.moveTo(x + w, y);
+          ctx.lineTo(x, y + h);
+          ctx.stroke();
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + w, y + h);
+          ctx.moveTo(x + w, y);
+          ctx.lineTo(x, y + h);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx - 7, y, 14, h);
+          ctx.fillRect(x, cy - 7, w, 14);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(cx - 4, y, 8, h);
+          ctx.fillRect(x, cy - 4, w, 8);
+          break;
+        }
+        case 'germany': {
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(x, y, w, h / 3);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y + h / 3, w, h / 3);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(x, y + (h * 2) / 3, w, h / 3 + 1);
+          break;
+        }
+        case 'russia':
+        default: {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y, w, h / 3);
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(x, y + h / 3, w, h / 3);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y + (h * 2) / 3, w, h / 3 + 1);
+          break;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawDefaultBackground(ctx, themeKey) {
+      const theme = BG_THEMES[themeKey] || BG_THEMES['chinese-red'];
+      const grad = ctx.createRadialGradient(310, 290, 20, 300, 300, 440);
+      grad.addColorStop(0, theme.centerColor);
+      grad.addColorStop(0.58, theme.midColor);
+      grad.addColorStop(1, theme.edgeColor);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 600);
+
+      ctx.save();
+      for (let i = 0; i < 16; i++) {
+        const angle = (i * Math.PI) / 8;
+        ctx.beginPath();
+        ctx.moveTo(300, 280);
+        ctx.lineTo(300 + Math.cos(angle - 0.05) * 460, 280 + Math.sin(angle - 0.05) * 460);
+        ctx.lineTo(300 + Math.cos(angle + 0.05) * 460, 280 + Math.sin(angle + 0.05) * 460);
+        ctx.closePath();
+        ctx.fillStyle = theme.rayColor;
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(255, 228, 181, 0.14)';
+      ctx.lineWidth = 2;
+      const motifCenters = [
+        [150, 175], [450, 175],
+        [150, 325], [450, 325],
+        [300, 250]
+      ];
+      motifCenters.forEach(([mx, my]) => {
+        ctx.beginPath();
+        ctx.arc(mx, my, 46, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let p = 0; p < 6; p++) {
+          const ang = (p * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.arc(mx + Math.cos(ang) * 20, my + Math.sin(ang) * 20, 14, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+
+      const drawLantern = (lx, ly, r) => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(254, 215, 170, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, ly - r);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, r * 1.15, r * 0.92, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, r * 0.55, r * 0.92, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawLantern(42, 74, 24);
+      drawLantern(558, 74, 24);
+
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.24)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, 552, 552);
+
+      const centerGlow = ctx.createRadialGradient(300, 275, 5, 300, 275, 190);
+      centerGlow.addColorStop(0, 'rgba(255, 245, 245, 0.28)');
+      centerGlow.addColorStop(1, 'rgba(255, 245, 245, 0)');
+      ctx.fillStyle = centerGlow;
+      ctx.fillRect(0, 0, 600, 600);
+
+      // Subtle top-right emblem
+      ctx.font = `700 72px ${PRIDI_FONT_STACK}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(226, 214, 173, 0.45)';
+      ctx.fillText('ॐ', 540, 72);
+      ctx.restore();
+    }
+
+    function drawOutlinedText(ctx, text, x, y, opts = {}) {
+      const safeStr = text !== undefined && text !== null ? String(text) : '';
+      if (!safeStr) return;
+
+      const {
+        fontSize = 36,
+        fill = '#ffd000',
+        stroke = '#09090b',
+        strokeWidth = 6,
+        align = 'center',
+        baseline = 'middle',
+        shadowColor = 'rgba(0,0,0,0.65)',
+        shadowBlur = 8,
+        shadowOffsetY = 4,
+        outerWhiteStroke = 0
+      } = opts;
+
+      ctx.save();
+      ctx.font = `700 ${fontSize}px ${PRIDI_FONT_STACK}`;
+      ctx.textAlign = align;
+      ctx.textBaseline = baseline;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      if (shadowBlur > 0) {
+        ctx.shadowColor = shadowColor;
+        ctx.shadowBlur = shadowBlur;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = shadowOffsetY;
+      }
+
+      if (outerWhiteStroke > 0) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = outerWhiteStroke;
+        ctx.strokeText(safeStr, x, y);
+      }
+
+      if (strokeWidth > 0 && stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = strokeWidth;
+        ctx.strokeText(safeStr, x, y);
+      }
+
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = fill;
+      ctx.fillText(safeStr, x, y);
+      ctx.restore();
+    }
+
+    function drawBottomLeftBrandAndQr(ctx) {
+      ctx.save();
+
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.ellipse(52, 526, 11, 7, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(36, 518, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(78, 522, 16, 11, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(46, 532);
+      ctx.lineTo(36, 552);
+      ctx.moveTo(54, 533);
+      ctx.lineTo(54, 554);
+      ctx.moveTo(62, 531);
+      ctx.lineTo(74, 552);
+      ctx.stroke();
+
+      drawOutlinedText(ctx, 'บ้านหวย', 64, 474, {
+        fontSize: 16,
+        fill: '#fde047',
+        stroke: '#2b0606',
+        strokeWidth: 4,
+        align: 'center',
+        shadowBlur: 4,
+        shadowOffsetY: 2
+      });
+
+      drawOutlinedText(ctx, state.brandName || 'บ้านหวย พันล้าน', 94, 496, {
+        fontSize: 23,
+        fill: '#facc15',
+        stroke: '#2b0606',
+        strokeWidth: 5,
+        align: 'center',
+        shadowBlur: 5,
+        shadowOffsetY: 2
+      });
+
+      const qx = 166;
+      const qy = 460;
+      const qs = 110;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(qx, qy, qs, qs);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(qx, qy, qs, qs);
+
+      if (state.customQrImage && state.customQrImage.complete && state.customQrImage.naturalWidth > 0) {
+        ctx.drawImage(state.customQrImage, qx + 6, qy + 6, qs - 12, qs - 12);
+      } else {
+        const cells = 17;
+        const pad = 8;
+        const cellSize = (qs - pad * 2) / cells;
+        const rng = mulberry32(6962026);
+        ctx.fillStyle = '#09090b';
+
+        const isFinder = (r, c) =>
+          (r < 5 && c < 5) || (r < 5 && c >= cells - 5) || (r >= cells - 5 && c < 5);
+
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            if (isFinder(r, c)) continue;
+            if (rng() > 0.48) {
+              ctx.fillRect(
+                qx + pad + c * cellSize,
+                qy + pad + r * cellSize,
+                cellSize + 0.3,
+                cellSize + 0.3
+              );
+            }
+          }
+        }
+
+        const drawFinder = (fr, fc) => {
+          const fx = qx + pad + fc * cellSize;
+          const fy = qy + pad + fr * cellSize;
+          const fw = cellSize * 5;
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(fx, fy, fw, fw);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(fx + cellSize, fy + cellSize, fw - cellSize * 2, fw - cellSize * 2);
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(fx + cellSize * 2, fy + cellSize * 2, cellSize, cellSize);
+        };
+
+        drawFinder(0, 0);
+        drawFinder(0, cells - 5);
+        drawFinder(cells - 5, 0);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qx + qs * 0.32, qy + qs * 0.41, qs * 0.36, qs * 0.18);
+        ctx.font = `700 13px ${PRIDI_FONT_STACK}`;
+        ctx.fillStyle = '#09090b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('LINE', qx + qs * 0.5, qy + qs * 0.505);
+      }
+
+      drawOutlinedText(ctx, state.lineId || '@696ywapk', 221, 582, {
+        fontSize: 17,
+        fill: '#fde047',
+        stroke: '#180505',
+        strokeWidth: 4,
+        align: 'center',
+        shadowBlur: 4,
+        shadowOffsetY: 2
+      });
+
+      drawOutlinedText(ctx, state.tagline || 'รับฝากแทงหวยทุกชนิด', 96, 582, {
+        fontSize: 14,
+        fill: '#fde047',
+        stroke: '#180505',
+        strokeWidth: 4,
+        align: 'center',
+        shadowBlur: 3,
+        shadowOffsetY: 2
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * Renders a complete 600x600 lottery tip-sheet card for item `id` into `targetCanvas`
+     * (or `#card-canvas-${id}`) with Pridi typography, circular flag tucked snugly next to
+     * the centered title (+VIP when enabled), compact 3-digit spacing, 106px white run digits
+     * positioned closer to their 2-digit gold pairs, 66px white caution double numbers spaced
+     * cleanly to the right of the QR code, "วิน" + 6-digit number, and bottom-right date.
+     */
+    function renderCard(id, targetCanvas = null) {
+      ensureAll57NumbersInitialized();
+      const sched = getScheduleById(id);
+      const cardData = state.cardsById[sched.id];
+      const canvas = targetCanvas || document.getElementById(`card-canvas-${sched.id}`);
+      if (!canvas || !cardData) return;
+
+      canvas.width = 600;
+      canvas.height = 600;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const theme = BG_THEMES[state.bgTheme] || BG_THEMES['chinese-red'];
+
+      try {
+        // 1. Background
+        if (state.customBgImage && state.customBgImage.complete && state.customBgImage.naturalWidth > 0) {
+          ctx.drawImage(state.customBgImage, 0, 0, 600, 600);
+        } else {
+          drawDefaultBackground(ctx, state.bgTheme);
+        }
+
+        // 2. Centered group: Circular flag tucked snugly right beside the title (+VIP if enabled)
+        const titleText = getCardDisplayTitle(sched, cardData);
+        const flagCode = cardData.flag || sched.flag;
+        const titleFontSize = titleText.length > 17 ? 34 : titleText.length > 13 ? 40 : 46;
+
+        ctx.save();
+        ctx.font = `700 ${titleFontSize}px ${PRIDI_FONT_STACK}`;
+        const measuredTitleW = ctx.measureText(titleText).width;
+        ctx.restore();
+
+        const flagRadius = 38;
+        const flagGap = 12;
+        const totalHeaderW = flagRadius * 2 + flagGap + measuredTitleW;
+        const headerGroupCenterX = 285;
+        const groupLeftX = Math.max(54, headerGroupCenterX - totalHeaderW / 2);
+        const flagCx = groupLeftX + flagRadius;
+        const titleLeftX = flagCx + flagRadius + flagGap;
+
+        drawCircularFlag(ctx, flagCode, flagCx, 72, flagRadius);
+
+        drawOutlinedText(ctx, titleText, titleLeftX, 74, {
+          fontSize: titleFontSize,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 9,
+          align: 'left',
+          shadowBlur: 8,
+          shadowOffsetY: 4
+        });
+
+        // 3. Three 3-digit numbers with compact horizontal spacing (146px)
+        const trios = [cardData.trio1, cardData.trio2, cardData.trio3];
+        const r3Spacing = 146;
+        const r3StartX = 300 - r3Spacing;
+        trios.forEach((num, idx) => {
+          drawOutlinedText(ctx, num, r3StartX + idx * r3Spacing, 166, {
+            fontSize: 64,
+            fill: theme.goldText,
+            stroke: '#09090b',
+            strokeWidth: 11,
+            align: 'center',
+            shadowBlur: 10,
+            shadowOffsetY: 5
+          });
+        });
+
+        // 4. Top row: 106px white runTop positioned closer horizontally to 2-digit gold pairs (topPairs)
+        const runX = 112;
+        const r2StartX = 248;
+        const r2Spacing = 124;
+
+        drawOutlinedText(ctx, cardData.runTop, runX, 266, {
+          fontSize: 106,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 14,
+          align: 'center',
+          shadowColor: 'rgba(0,0,0,0.6)',
+          shadowBlur: 10,
+          shadowOffsetY: 5
+        });
+
+        cardData.topPairs.slice(0, 3).forEach((num, idx) => {
+          drawOutlinedText(ctx, num, r2StartX + idx * r2Spacing, 266, {
+            fontSize: 58,
+            fill: theme.goldText,
+            stroke: '#09090b',
+            strokeWidth: 10,
+            align: 'center',
+            shadowBlur: 10,
+            shadowOffsetY: 5
+          });
+        });
+
+        // 5. Bottom row: 106px white runBottom positioned closer horizontally to 2-digit gold pairs (botPairs)
+        drawOutlinedText(ctx, cardData.runBottom, runX, 376, {
+          fontSize: 106,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 14,
+          align: 'center',
+          shadowColor: 'rgba(0,0,0,0.6)',
+          shadowBlur: 10,
+          shadowOffsetY: 5
+        });
+
+        cardData.botPairs.slice(0, 3).forEach((num, idx) => {
+          drawOutlinedText(ctx, num, r2StartX + idx * r2Spacing, 376, {
+            fontSize: 58,
+            fill: theme.goldText,
+            stroke: '#09090b',
+            strokeWidth: 10,
+            align: 'center',
+            shadowBlur: 10,
+            shadowOffsetY: 5
+          });
+        });
+
+        // 6. "ระวัง" + 66px white caution1 and caution2 placed clearly to the right of the QR code
+        drawOutlinedText(ctx, 'ระวัง', 324, 444, {
+          fontSize: 40,
+          fill: '#FF3B1F',
+          stroke: '#09090b',
+          strokeWidth: 8,
+          outerWhiteStroke: 12,
+          align: 'center',
+          shadowBlur: 8,
+          shadowOffsetY: 4
+        });
+
+        drawOutlinedText(ctx, cardData.caution1, 424, 444, {
+          fontSize: 66,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 12,
+          align: 'center',
+          shadowColor: 'rgba(0,0,0,0.6)',
+          shadowBlur: 9,
+          shadowOffsetY: 4
+        });
+
+        drawOutlinedText(ctx, cardData.caution2, 530, 444, {
+          fontSize: 66,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 12,
+          align: 'center',
+          shadowColor: 'rgba(0,0,0,0.6)',
+          shadowBlur: 9,
+          shadowOffsetY: 4
+        });
+
+        // 7. "วิน" + 6-digit number (win6)
+        drawOutlinedText(ctx, 'วิน', 332, 516, {
+          fontSize: 44,
+          fill: theme.goldText,
+          stroke: '#09090b',
+          strokeWidth: 9,
+          align: 'center',
+          shadowBlur: 8,
+          shadowOffsetY: 4
+        });
+
+        drawOutlinedText(ctx, cardData.win6, 480, 516, {
+          fontSize: 46,
+          fill: theme.goldText,
+          stroke: '#09090b',
+          strokeWidth: 9,
+          align: 'center',
+          shadowBlur: 8,
+          shadowOffsetY: 4
+        });
+
+        // 8. Bottom-left built-in branding & QR
+        if (!state.customBgUrl && !state.hideBuiltInBranding) {
+          drawBottomLeftBrandAndQr(ctx);
+        }
+
+        // 9. Bottom-right date
+        const finalDate = String(cardData.dateStr || state.dateStr || getFormattedLiveDate(state.dateFormat)).trim();
+        drawOutlinedText(ctx, finalDate, 514, 574, {
+          fontSize: 28,
+          fill: theme.goldText,
+          stroke: '#09090b',
+          strokeWidth: 6,
+          align: 'center',
+          shadowBlur: 6,
+          shadowOffsetY: 3
+        });
+      } catch (_renderErr) {
+        drawDefaultBackground(ctx, 'chinese-red');
+        drawCircularFlag(ctx, flagCode || 'vietnam', 110, 72, 38);
+        drawOutlinedText(ctx, getCardDisplayTitle(sched, cardData), 160, 74, {
+          fontSize: 42,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 8,
+          align: 'left'
+        });
+        drawOutlinedText(ctx, `${cardData.trio1}  ${cardData.trio2}  ${cardData.trio3}`, 300, 166, {
+          fontSize: 60,
+          fill: '#ffd426',
+          stroke: '#09090b',
+          strokeWidth: 10
+        });
+        drawOutlinedText(ctx, cardData.runTop, 112, 266, {
+          fontSize: 106,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 13
+        });
+        drawOutlinedText(ctx, cardData.topPairs.join('  '), 372, 266, {
+          fontSize: 56,
+          fill: '#ffd426',
+          stroke: '#09090b',
+          strokeWidth: 9
+        });
+        drawOutlinedText(ctx, cardData.runBottom, 112, 376, {
+          fontSize: 106,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 13
+        });
+        drawOutlinedText(ctx, cardData.botPairs.join('  '), 372, 376, {
+          fontSize: 56,
+          fill: '#ffd426',
+          stroke: '#09090b',
+          strokeWidth: 9
+        });
+        drawOutlinedText(ctx, `ระวัง  ${cardData.caution1}  ${cardData.caution2}`, 426, 444, {
+          fontSize: 58,
+          fill: '#ffffff',
+          stroke: '#09090b',
+          strokeWidth: 11
+        });
+        drawOutlinedText(ctx, `วิน ${cardData.win6}`, 435, 516, {
+          fontSize: 44,
+          fill: '#ffd426',
+          stroke: '#09090b',
+          strokeWidth: 9
+        });
+        drawBottomLeftBrandAndQr(ctx);
+        drawOutlinedText(ctx, cardData.dateStr || state.dateStr, 514, 574, {
+          fontSize: 28,
+          fill: '#ffd426',
+          stroke: '#09090b',
+          strokeWidth: 6
+        });
+      }
+    }
+
+    async function handleCopyCanvasImage(canvasId, labelTitle, btnEl, itemId = state.activeItemId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) {
+        showToast('ไม่พบภาพ Canvas สำหรับคัดลอก', 'error');
+        return;
+      }
+
+      renderCard(itemId, canvas);
+      const dataUrl = canvas.toDataURL('image/png');
+      const originalText = btnEl ? btnEl.textContent : '';
+
+      try {
+        if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+          const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob((b) => {
+              if (b) resolve(b);
+              else reject(new Error('toBlob returned null'));
+            }, 'image/png');
+          });
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          if (btnEl) {
+            btnEl.textContent = 'คัดลอกแล้ว!';
+            setTimeout(() => {
+              btnEl.textContent = originalText;
+            }, 1400);
+          }
+          showToast(`คัดลอกรูป "${labelTitle}" ลงคลิปบอร์ดแล้ว`, 'success');
+          return;
+        }
+      } catch (_err) {
+        // Fallback modal when clipboard image write is restricted
+      }
+
+      openImageModal(
+        dataUrl,
+        labelTitle,
+        'เบราว์เซอร์จำกัดการคัดลอกรูปอัตโนมัติ — คลิกขวาหรือกดค้างที่รูปเพื่อคัดลอก หรือกดดาวน์โหลด PNG'
+      );
+      showToast(`เปิดตัวอย่างรูป "${labelTitle}" พร้อมคัดลอก/บันทึก`, 'info');
+    }
+
+    async function handleSaveCanvasPng(canvasId, filenameBase, btnEl, itemId = state.activeItemId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) {
+        showToast('ไม่พบภาพ Canvas สำหรับบันทึก', 'error');
+        return;
+      }
+
+      renderCard(itemId, canvas);
+      const dataUrl = canvas.toDataURL('image/png');
+      const safeName = `${filenameBase || 'lottery-card'}`.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `${safeName}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'บันทึกแล้ว!';
+        setTimeout(() => {
+          btnEl.textContent = prev;
+        }, 1200);
+      }
+      showToast(`บันทึกไฟล์ ${safeName}.png แล้ว`, 'success');
+    }
+
+    function randomizeSingleCard(itemId) {
+      ensureAll57NumbersInitialized();
+      const current = state.cardsById[itemId];
+      const existingRun = state.keepRunning
+        ? { runTop: current?.runTop, runBottom: current?.runBottom }
+        : null;
+      const freshNums = generateNumberSet(state.randomMode, existingRun, Math.random);
+      state.cardsById[itemId] = {
+        ...current,
+        ...freshNums
+      };
+    }
+
+    function resetSingleCardNumbers(itemId) {
+      const idx = SCHEDULE_57.findIndex((s) => s.id === itemId);
+      const sched = SCHEDULE_57[idx] || SCHEDULE_57[0];
+      const rng = mulberry32(20261128 + (idx + 1) * 7919);
+      const initialNums = generateNumberSet('linked', null, rng);
+      const current = state.cardsById[sched.id] || {};
+      state.cardsById[sched.id] = {
+        ...current,
+        customName: sched.name,
+        isVip: false,
+        flag: sched.flag,
+        ...initialNums
+      };
+    }
+
+    function randomizeAll57Cards() {
+      SCHEDULE_57.forEach((sched) => {
+        randomizeSingleCard(sched.id);
+      });
+    }
+
+    function renderChecklist57() {
+      const pillsContainer = document.getElementById('checklist-pills-container');
+      if (!pillsContainer) return;
+
+      const rawQ = (state.searchQuery || '').trim().toLowerCase().replace(/^#/, '');
+
+      pillsContainer.innerHTML = SCHEDULE_57.map((s) => {
+        const cData = state.cardsById[s.id];
+        const cName = getCardDisplayTitle(s, cData);
+        const isActive = s.id === state.activeItemId;
+        const isMatched =
+          !rawQ ||
+          String(s.no) === rawQ ||
+          cName.toLowerCase().includes(rawQ) ||
+          s.close.includes(rawQ) ||
+          s.result.includes(rawQ);
+
+        let cls = 'clean-subcard hover:border-red-400 text-slate-800';
+        if (isActive) {
+          cls = 'primary-red-btn font-bold';
+        } else if (rawQ && isMatched) {
+          cls = 'bg-amber-50 text-amber-950 border-amber-400 ring-2 ring-amber-300/60';
+        } else if (rawQ && !isMatched) {
+          cls = 'bg-slate-100 text-slate-400 border-slate-200 opacity-55';
+        }
+
+        return `
+          <button
+            type="button"
+            data-jump-id="${s.id}"
+            class="btn-jump-item px-2.5 py-1 rounded-xl border text-xs font-bold transition cursor-pointer ${cls}"
+            title="#${s.no} ${cName} (ปิดรับ ${s.close} | ออกผล ${s.result})"
+          >
+            #${s.no} ${cName}
+          </button>
+        `;
+      }).join('');
+
+      pillsContainer.querySelectorAll('.btn-jump-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.jumpId;
+          state.activeItemId = id;
+          renderAll();
+          const cardEl = document.getElementById(`card-wrapper-${id}`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      });
+    }
+
+    function updateBackgroundPersistenceBadges() {
+      const topBadge = document.getElementById('saved-bg-status-badge');
+      const panelBadge = document.getElementById('panel-bg-persistence-badge');
+      const topClearBtn = document.getElementById('btn-top-clear-saved-bg');
+      const panelClearSavedBtn = document.getElementById('btn-clear-saved-bg');
+      const panelClearTempBtn = document.getElementById('btn-clear-custom-bg');
+
+      const hasAnyCustomBg = Boolean(state.customBgUrl || state.hasSavedCustomBg);
+      const hasAnyCustomQr = Boolean(state.customQrUrl || state.hasSavedCustomQr);
+
+      if (hasAnyCustomBg && hasAnyCustomQr) {
+        topBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold';
+        topBadge.textContent = 'จำพื้นหลัง + QR ในเครื่องแล้ว';
+        panelBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold';
+        panelBadge.textContent = 'จำพื้นหลังและ QR Code ในเครื่องแล้ว';
+      } else if (hasAnyCustomBg) {
+        topBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold';
+        topBadge.textContent = 'จำพื้นหลังส่วนตัวในเครื่องแล้ว';
+        panelBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold';
+        panelBadge.textContent = 'จำรูปพื้นหลังในเครื่องแล้ว (เปิดหน้าใหม่ไม่ต้องอัปโหลดซ้ำ)';
+      } else if (hasAnyCustomQr) {
+        topBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold';
+        topBadge.textContent = 'จำ QR Code ส่วนตัวในเครื่องแล้ว';
+        panelBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold';
+        panelBadge.textContent = 'จำรูป QR Code ในเครื่องแล้ว';
+      } else {
+        topBadge.className = 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold';
+        topBadge.textContent = 'พื้นหลังเริ่มต้นในระบบ';
+        panelBadge.className = 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold';
+        panelBadge.textContent = 'ยังไม่มีพื้นหลังที่บันทึกไว้ในเครื่อง';
+      }
+
+      const showClearSaved = hasAnyCustomBg || hasAnyCustomQr;
+      topClearBtn.classList.toggle('hidden', !showClearSaved);
+      panelClearSavedBtn.classList.toggle('hidden', !showClearSaved);
+      panelClearTempBtn.classList.toggle('hidden', !state.customBgUrl);
+    }
+
+    function applyPreviewZoomStyles() {
+      const frame = document.getElementById('featured-canvas-frame');
+      const btnFit = document.getElementById('btn-zoom-fit');
+      const btn100 = document.getElementById('btn-zoom-100');
+      if (!frame || !btnFit || !btn100) return;
+
+      if (state.previewZoom === '100') {
+        frame.className =
+          'w-[600px] h-[600px] rounded-2xl overflow-hidden border-2 border-slate-200 shadow-xl bg-red-950 transition-all duration-200 shrink-0';
+        btn100.className =
+          'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs border border-slate-200 text-xs font-bold transition cursor-pointer';
+        btnFit.className =
+          'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition cursor-pointer';
+      } else {
+        frame.className =
+          'w-full max-w-[540px] aspect-square rounded-2xl overflow-hidden border-2 border-slate-200 shadow-xl bg-red-950 transition-all duration-200 shrink-0';
+        btnFit.className =
+          'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs border border-slate-200 text-xs font-bold transition cursor-pointer';
+        btn100.className =
+          'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition cursor-pointer';
+      }
+    }
+
+    function renderAll() {
+      ensureAll57NumbersInitialized();
+      renderChecklist57();
+      updateBackgroundPersistenceBadges();
+      applyPreviewZoomStyles();
+
+      const liveDateBadge = document.getElementById('live-date-status');
+      if (liveDateBadge) {
+        const nowStr = getFormattedLiveDate(state.dateFormat);
+        liveDateBadge.textContent = `วันที่ปัจจุบัน (${state.dateFormat === 'BE2' ? 'พ.ศ.' : 'ค.ศ.'}): ${nowStr} ${state.manualDateOverride ? '(กำหนดเอง)' : '(อัตโนมัติ)'}`;
+      }
+
+      const activeSched = getScheduleById(state.activeItemId);
+      const activeData = state.cardsById[activeSched.id];
+      const activeTitle = getCardDisplayTitle(activeSched, activeData);
+
+      document.getElementById('featured-center-title').textContent =
+        `#${activeSched.no} ${activeTitle}`;
+      document.getElementById('featured-center-time').textContent =
+        `ปิดรับ ${activeSched.close} | ออกผล ${activeSched.result}`;
+
+      renderCard(activeSched.id, document.getElementById('featured-center-canvas'));
+
+      const selectEl = document.getElementById('select-active-item');
+      if (selectEl.options.length !== SCHEDULE_57.length) {
+        selectEl.innerHTML = SCHEDULE_57.map(
+          (s) => `<option value="${s.id}">#${s.no} ${s.name} (${s.close}|${s.result})</option>`
+        ).join('');
+      }
+      selectEl.value = activeSched.id;
+
+      document.getElementById('input-item-name').value = activeData.customName || activeSched.name;
+      document.getElementById('chk-item-vip').checked = Boolean(activeData.isVip);
+      document.getElementById('select-item-flag').value = activeData.flag || activeSched.flag;
+      document.getElementById('select-date-format').value = state.dateFormat;
+      document.getElementById('input-custom-date').value = activeData.dateStr || state.dateStr;
+      document.getElementById('chk-keep-running').checked = state.keepRunning;
+      document.getElementById('chk-hide-built-in-branding').checked = state.hideBuiltInBranding;
+
+      document.getElementById('input-brand-name').value = state.brandName;
+      document.getElementById('input-line-id').value = state.lineId;
+      document.getElementById('input-tagline').value = state.tagline;
+
+      document.getElementById('edit-trio-0').value = activeData.trio1;
+      document.getElementById('edit-trio-1').value = activeData.trio2;
+      document.getElementById('edit-trio-2').value = activeData.trio3;
+
+      document.getElementById('edit-run-top').value = activeData.runTop;
+      document.getElementById('edit-run-bottom').value = activeData.runBottom;
+
+      for (let i = 0; i < 3; i++) {
+        const tPair = document.getElementById(`edit-top-pair-${i}`);
+        const bPair = document.getElementById(`edit-bot-pair-${i}`);
+        if (tPair) tPair.value = activeData.topPairs[i];
+        if (bPair) bPair.value = activeData.botPairs[i];
+      }
+
+      document.getElementById('edit-caution-1').value = activeData.caution1;
+      document.getElementById('edit-caution-2').value = activeData.caution2;
+      document.getElementById('edit-win-6').value = activeData.win6;
+
+      const btnLinked = document.getElementById('btn-mode-linked');
+      const btnSameTail = document.getElementById('btn-mode-same-tail');
+      if (state.randomMode === 'linked') {
+        btnLinked.className = 'p-3 rounded-xl border-2 border-red-600 bg-red-50/80 text-left transition cursor-pointer';
+        btnSameTail.className = 'p-3 rounded-xl clean-subcard hover:border-slate-300 text-left transition cursor-pointer';
+      } else {
+        btnSameTail.className = 'p-3 rounded-xl border-2 border-red-600 bg-red-50/80 text-left transition cursor-pointer';
+        btnLinked.className = 'p-3 rounded-xl clean-subcard hover:border-slate-300 text-left transition cursor-pointer';
+      }
+
+      document.querySelectorAll('.bg-theme-btn').forEach((btn) => {
+        const active = !state.customBgUrl && btn.dataset.bg === state.bgTheme;
+        btn.className = active
+          ? 'bg-theme-btn p-2 rounded-xl border-2 border-red-600 bg-red-50/70 text-left transition cursor-pointer'
+          : 'bg-theme-btn p-2 rounded-xl clean-subcard text-left transition cursor-pointer';
+      });
+
+      document.getElementById('btn-clear-custom-qr').classList.toggle('hidden', !state.customQrUrl);
+
+      const rawQuery = (state.searchQuery || '').trim();
+      const q = rawQuery.toLowerCase().replace(/^#/, '');
+      const hasSearchQuery = q.length > 0;
+      document.getElementById('btn-clear-filter-57').classList.toggle('hidden', !hasSearchQuery);
+
+      const filteredList = SCHEDULE_57.filter((s) => {
+        if (!hasSearchQuery) return true;
+        const cData = state.cardsById[s.id];
+        const effectiveName = getCardDisplayTitle(s, cData).toLowerCase();
+        return (
+          String(s.no) === q ||
+          effectiveName.includes(q) ||
+          s.close.includes(q) ||
+          s.result.includes(q)
+        );
+      });
+
+      document.getElementById('visible-count-badge').textContent =
+        `แสดง ${filteredList.length} / ${SCHEDULE_57.length} รายการ`;
+
+      const container = document.getElementById('cards-57-container');
+      container.innerHTML = '';
+
+      if (filteredList.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-10 text-center text-sm font-bold text-slate-600">
+            ไม่พบรายการที่ตรงกับคำค้นหา "${state.searchQuery}"
+          </div>
+        `;
+        return;
+      }
+
+      filteredList.forEach((sched) => {
+        const cardData = state.cardsById[sched.id];
+        const isActive = sched.id === state.activeItemId;
+        const canvasId = `card-canvas-${sched.id}`;
+        const displayName = getCardDisplayTitle(sched, cardData);
+
+        const wrapper = document.createElement('div');
+        wrapper.id = `card-wrapper-${sched.id}`;
+        wrapper.className = isActive
+          ? 'rounded-2xl border-2 border-red-600 bg-red-50/40 p-3.5 flex flex-col gap-2.5 shadow-md'
+          : 'rounded-2xl clean-subcard p-3.5 flex flex-col gap-2.5 shadow-xs';
+
+        wrapper.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-lg bg-red-700 text-white text-xs font-bold shrink-0">
+                #${sched.no}
+              </span>
+              <button
+                type="button"
+                class="btn-pick-item text-left text-xs sm:text-sm font-bold text-slate-900 hover:text-red-700 truncate cursor-pointer"
+                title="คลิกเพื่อแสดงบนพรีวิวใหญ่ด้านบน"
+              >
+                ${displayName}
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold cursor-pointer select-none"
+                title="ติ๊กเพื่อเพิ่ม +VIP บนใบนี้"
+              >
+                <input
+                  type="checkbox"
+                  class="chk-card-vip w-3 h-3 rounded accent-red-700"
+                  ${cardData.isVip ? 'checked' : ''}
+                />
+                <span>+VIP</span>
+              </label>
+              <span class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+                ${sched.close}|${sched.result}
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-xs bg-red-950">
+            <canvas
+              id="${canvasId}"
+              width="600"
+              height="600"
+              class="w-full h-full block"
+            ></canvas>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <button
+              type="button"
+              class="btn-copy-card px-2 py-2 rounded-xl primary-red-btn text-xs font-bold transition cursor-pointer"
+            >
+              คัดลอกรูป
+            </button>
+            <button
+              type="button"
+              class="btn-save-card px-2 py-2 rounded-xl amber-gold-btn text-xs font-bold transition cursor-pointer"
+            >
+              บันทึก PNG
+            </button>
+            <button
+              type="button"
+              class="btn-reroll-card px-2 py-2 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-800 hover:text-red-800 text-xs font-bold transition cursor-pointer"
+            >
+              สุ่มเลขใบนี้
+            </button>
+          </div>
+        `;
+
+        const canvasEl = wrapper.querySelector(`#${CSS.escape(canvasId)}`);
+        renderCard(sched.id, canvasEl);
+
+        wrapper.querySelector('.btn-pick-item').addEventListener('click', () => {
+          state.activeItemId = sched.id;
+          renderAll();
+          document.getElementById('featured-center-preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast(`เลือกแสดง #${sched.no} ${displayName} บนหน้าต่างพรีวิวใหญ่`, 'info');
+        });
+
+        wrapper.querySelector('.chk-card-vip').addEventListener('change', (e) => {
+          state.activeItemId = sched.id;
+          state.cardsById[sched.id].isVip = e.target.checked;
+          renderAll();
+        });
+
+        wrapper.querySelector('.btn-copy-card').addEventListener('click', async (ev) => {
+          state.activeItemId = sched.id;
+          await handleCopyCanvasImage(canvasId, `#${sched.no} ${displayName}`, ev.currentTarget, sched.id);
+        });
+
+        wrapper.querySelector('.btn-save-card').addEventListener('click', async (ev) => {
+          state.activeItemId = sched.id;
+          await handleSaveCanvasPng(canvasId, `${sched.no}-${displayName}`, ev.currentTarget, sched.id);
+        });
+
+        wrapper.querySelector('.btn-reroll-card').addEventListener('click', () => {
+          state.activeItemId = sched.id;
+          randomizeSingleCard(sched.id);
+          renderAll();
+          const refreshedCanvas = document.getElementById(canvasId);
+          if (refreshedCanvas) {
+            refreshedCanvas.classList.remove('card-pop');
+            void refreshedCanvas.offsetWidth;
+            refreshedCanvas.classList.add('card-pop');
+          }
+          showToast(`สุ่มเลขใหม่ให้ #${sched.no} ${displayName} แล้ว`, 'success');
+        });
+
+        container.appendChild(wrapper);
+      });
+    }
+
+    function applyBackgroundUploadFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawDataUrl = String(reader.result || '');
+        const img = new Image();
+        img.onload = () => {
+          state.customBgUrl = rawDataUrl;
+          state.customBgImage = img;
+          const saved = savePersistentAssetsToStorage(rawDataUrl, null, img, null);
+          renderAll();
+          if (saved.ok && saved.compressed) {
+            showToast('จำรูปพื้นหลังลงเครื่องแล้ว (บีบอัดขนาดอัตโนมัติเพื่อให้จำค่าได้ครบ)', 'success');
+          } else if (saved.ok) {
+            showToast('อัปโหลดและจำรูปพื้นหลังลงเครื่องเรียบร้อยแล้ว', 'success');
+          } else {
+            showToast('แสดงรูปพื้นหลังแล้ว (ไฟล์ใหญ่มากจึงจำเฉพาะรอบนี้)', 'info');
+          }
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyQrUploadFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawDataUrl = String(reader.result || '');
+        const img = new Image();
+        img.onload = () => {
+          state.customQrUrl = rawDataUrl;
+          state.customQrImage = img;
+          state.hideBuiltInBranding = false;
+          const saved = savePersistentAssetsToStorage(null, rawDataUrl, null, img);
+          renderAll();
+          if (saved.ok && saved.compressed) {
+            showToast('จำรูป QR Code ลงเครื่องแล้ว (บีบอัดขนาดอัตโนมัติ)', 'success');
+          } else {
+            showToast('อัปโหลดและจำรูป QR Code เรียบร้อยแล้ว', 'success');
+          }
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleClearSavedBackgroundAction() {
+      clearSavedBackgroundAndQrFromStorage();
+      renderAll();
+      showToast('ล้างพื้นหลังและ QR Code ที่จำไว้เรียบร้อยแล้ว', 'info');
+    }
+
+    function bindEvents() {
+      // Zoom toggles for Featured Center Preview
+      document.getElementById('btn-zoom-fit').addEventListener('click', () => {
+        state.previewZoom = 'fit';
+        applyPreviewZoomStyles();
+      });
+
+      document.getElementById('btn-zoom-100').addEventListener('click', () => {
+        state.previewZoom = '100';
+        applyPreviewZoomStyles();
+      });
+
+      // Featured Center Preview buttons
+      document.getElementById('btn-featured-copy').addEventListener('click', async (ev) => {
+        const sched = getScheduleById(state.activeItemId);
+        const name = getCardDisplayTitle(sched, state.cardsById[sched.id]);
+        await handleCopyCanvasImage('featured-center-canvas', `#${sched.no} ${name}`, ev.currentTarget, sched.id);
+      });
+
+      document.getElementById('btn-featured-save').addEventListener('click', async (ev) => {
+        const sched = getScheduleById(state.activeItemId);
+        const name = getCardDisplayTitle(sched, state.cardsById[sched.id]);
+        await handleSaveCanvasPng('featured-center-canvas', `${sched.no}-${name}`, ev.currentTarget, sched.id);
+      });
+
+      document.getElementById('btn-featured-reroll').addEventListener('click', () => {
+        randomizeSingleCard(state.activeItemId);
+        renderAll();
+        const c = document.getElementById('featured-center-canvas');
+        if (c) {
+          c.classList.remove('card-pop');
+          void c.offsetWidth;
+          c.classList.add('card-pop');
+        }
+        showToast('สุ่มเลขรายการที่เลือกใหม่แล้ว', 'success');
+      });
+
+      document.getElementById('btn-featured-reset-card').addEventListener('click', () => {
+        resetSingleCardNumbers(state.activeItemId);
+        renderAll();
+        showToast('รีเซ็ตเลขใบที่เลือกกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+      });
+
+      // Global top actions
+      document.getElementById('btn-top-random-all-57').addEventListener('click', () => {
+        randomizeAll57Cards();
+        renderAll();
+        showToast('สุ่มเลขใหม่ครบทั้ง 57 รายการแล้ว', 'success');
+      });
+
+      document.getElementById('btn-top-clear-saved-bg').addEventListener('click', handleClearSavedBackgroundAction);
+      document.getElementById('btn-clear-saved-bg').addEventListener('click', handleClearSavedBackgroundAction);
+
+      document.getElementById('btn-top-save-all-png').addEventListener('click', async () => {
+        showToast('กำลังบันทึก PNG ทั้งหมด 57 รายการ...', 'info');
+        for (let i = 0; i < SCHEDULE_57.length; i++) {
+          const sched = SCHEDULE_57[i];
+          const data = state.cardsById[sched.id];
+          const tempCanvas = document.createElement('canvas');
+          renderCard(sched.id, tempCanvas);
+          const a = document.createElement('a');
+          a.href = tempCanvas.toDataURL('image/png');
+          const safe = `${sched.no}-${getCardDisplayTitle(sched, data)}`.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_');
+          a.download = `${safe}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          await new Promise((r) => setTimeout(r, 80));
+        }
+        showToast('บันทึก PNG ครบทั้ง 57 รายการเรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('btn-top-reset').addEventListener('click', () => {
+        const freshDate = getFormattedLiveDate(state.dateFormat);
+        state.activeItemId = 'item-35';
+        state.previewZoom = 'fit';
+        state.randomMode = 'linked';
+        state.keepRunning = false;
+        state.bgTheme = 'chinese-red';
+        state.customBgUrl = '';
+        state.customBgImage = null;
+        state.customQrUrl = '';
+        state.customQrImage = null;
+        state.hasSavedCustomBg = false;
+        state.hasSavedCustomQr = false;
+        state.hideBuiltInBranding = false;
+        state.brandName = 'บ้านหวย พันล้าน';
+        state.lineId = '@696ywapk';
+        state.tagline = 'รับฝากแทงหวยทุกชนิด';
+        state.dateStr = freshDate;
+        state.manualDateOverride = false;
+        state.searchQuery = '';
+        document.getElementById('input-filter-57').value = '';
+        try {
+          localStorage.removeItem(STORAGE_KEY_PERSIST);
+        } catch (_err) {}
+        state.cardsById = createInitialCardsMap(freshDate);
+        renderAll();
+        showToast('รีเซ็ตข้อมูลทั้งหมดและวันที่ปัจจุบันเรียบร้อยแล้ว', 'success');
+      });
+
+      // Search filter
+      document.getElementById('input-filter-57').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value || '';
+        const q = state.searchQuery.trim().toLowerCase().replace(/^#/, '');
+        let matchedId = null;
+        if (q.length > 0) {
+          const matched = SCHEDULE_57.find((s) => {
+            const cName = getCardDisplayTitle(s, state.cardsById[s.id]).toLowerCase();
+            return String(s.no) === q || cName.includes(q);
+          });
+          if (matched) {
+            state.activeItemId = matched.id;
+            matchedId = matched.id;
+          }
+        }
+        renderAll();
+        if (matchedId) {
+          const targetEl = document.getElementById(`card-wrapper-${matchedId}`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      });
+
+      document.getElementById('btn-clear-filter-57').addEventListener('click', () => {
+        state.searchQuery = '';
+        document.getElementById('input-filter-57').value = '';
+        renderAll();
+      });
+
+      // Randomizer modes
+      document.getElementById('btn-mode-linked').addEventListener('click', () => {
+        state.randomMode = 'linked';
+        renderAll();
+        showToast('เปลี่ยนเป็นโหมดสุ่มเลขคล้องกันเรียงน้อยไปมาก (ไม่เบิ้ล)', 'info');
+      });
+
+      document.getElementById('btn-mode-same-tail').addEventListener('click', () => {
+        state.randomMode = 'same-tail';
+        renderAll();
+        showToast('เปลี่ยนเป็นโหมดสุ่มคล้องท้ายเป๊ะทุกคู่เรียงน้อยไปมาก (ไม่เบิ้ล)', 'info');
+      });
+
+      document.getElementById('chk-keep-running').addEventListener('change', (e) => {
+        state.keepRunning = e.target.checked;
+      });
+
+      document.getElementById('chk-hide-built-in-branding').addEventListener('change', (e) => {
+        state.hideBuiltInBranding = e.target.checked;
+        savePersistentAssetsToStorage();
+        renderAll();
+      });
+
+      document.getElementById('select-active-item').addEventListener('change', (e) => {
+        state.activeItemId = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('input-item-name').addEventListener('input', (e) => {
+        const c = state.cardsById[state.activeItemId];
+        if (c) {
+          c.customName = e.target.value;
+          renderAll();
+        }
+      });
+
+      document.getElementById('chk-item-vip').addEventListener('change', (e) => {
+        const c = state.cardsById[state.activeItemId];
+        if (c) {
+          c.isVip = e.target.checked;
+          renderAll();
+        }
+      });
+
+      document.getElementById('select-item-flag').addEventListener('change', (e) => {
+        const c = state.cardsById[state.activeItemId];
+        if (c) {
+          c.flag = e.target.value;
+          renderAll();
+        }
+      });
+
+      document.getElementById('select-date-format').addEventListener('change', (e) => {
+        state.dateFormat = e.target.value;
+        if (!state.manualDateOverride) {
+          const fresh = getFormattedLiveDate(state.dateFormat);
+          state.dateStr = fresh;
+          SCHEDULE_57.forEach((s) => {
+            if (state.cardsById[s.id]) state.cardsById[s.id].dateStr = fresh;
+          });
+        }
+        renderAll();
+      });
+
+      document.getElementById('input-custom-date').addEventListener('input', (e) => {
+        state.manualDateOverride = true;
+        state.dateStr = e.target.value;
+        const c = state.cardsById[state.activeItemId];
+        if (c) c.dateStr = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('btn-sync-today-all').addEventListener('click', () => {
+        state.manualDateOverride = false;
+        const fresh = getFormattedLiveDate(state.dateFormat);
+        state.dateStr = fresh;
+        SCHEDULE_57.forEach((s) => {
+          if (state.cardsById[s.id]) state.cardsById[s.id].dateStr = fresh;
+        });
+        renderAll();
+        showToast(`ซิงก์วันที่ปัจจุบัน (${fresh}) ครบทั้ง 57 ใบแล้ว`, 'success');
+      });
+
+      document.getElementById('btn-apply-date-all').addEventListener('click', () => {
+        const val = (document.getElementById('input-custom-date').value || '').trim() || getFormattedLiveDate(state.dateFormat);
+        state.manualDateOverride = true;
+        state.dateStr = val;
+        SCHEDULE_57.forEach((s) => {
+          if (state.cardsById[s.id]) state.cardsById[s.id].dateStr = val;
+        });
+        renderAll();
+        showToast(`ใช้วันที่ "${val}" กับทั้ง 57 ใบแล้ว`, 'success');
+      });
+
+      const syncManualNumbers = () => {
+        const c = state.cardsById[state.activeItemId];
+        if (!c) return;
+        c.trio1 = document.getElementById('edit-trio-0').value || '';
+        c.trio2 = document.getElementById('edit-trio-1').value || '';
+        c.trio3 = document.getElementById('edit-trio-2').value || '';
+        c.runTop = (document.getElementById('edit-run-top').value || '').slice(0, 1);
+        c.runBottom = (document.getElementById('edit-run-bottom').value || '').slice(0, 1);
+        c.topPairs = [0, 1, 2].map((i) => document.getElementById(`edit-top-pair-${i}`).value || '');
+        c.botPairs = [0, 1, 2].map((i) => document.getElementById(`edit-bot-pair-${i}`).value || '');
+        c.caution1 = document.getElementById('edit-caution-1').value || '';
+        c.caution2 = document.getElementById('edit-caution-2').value || '';
+        c.win6 = document.getElementById('edit-win-6').value || '';
+        renderAll();
+      };
+
+      [
+        'edit-trio-0',
+        'edit-trio-1',
+        'edit-trio-2',
+        'edit-run-top',
+        'edit-run-bottom',
+        'edit-top-pair-0',
+        'edit-top-pair-1',
+        'edit-top-pair-2',
+        'edit-bot-pair-0',
+        'edit-bot-pair-1',
+        'edit-bot-pair-2',
+        'edit-caution-1',
+        'edit-caution-2',
+        'edit-win-6'
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener('input', syncManualNumbers);
+      });
+
+      document.querySelectorAll('.bg-theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.customBgUrl = '';
+          state.customBgImage = null;
+          state.hasSavedCustomBg = false;
+          state.bgTheme = btn.dataset.bg;
+          savePersistentAssetsToStorage('', null, null, null);
+          renderAll();
+        });
+      });
+
+      document.getElementById('quick-upload-bg-top').addEventListener('change', (e) => {
+        applyBackgroundUploadFile(e.target.files?.[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('upload-custom-bg').addEventListener('change', (e) => {
+        applyBackgroundUploadFile(e.target.files?.[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear-custom-bg').addEventListener('click', () => {
+        state.customBgUrl = '';
+        state.customBgImage = null;
+        state.hasSavedCustomBg = false;
+        savePersistentAssetsToStorage('', null, null, null);
+        renderAll();
+        showToast('ลบรูปพื้นหลังชั่วคราวแล้ว', 'info');
+      });
+
+      document.getElementById('upload-custom-qr').addEventListener('change', (e) => {
+        applyQrUploadFile(e.target.files?.[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear-custom-qr').addEventListener('click', () => {
+        state.customQrUrl = '';
+        state.customQrImage = null;
+        state.hasSavedCustomQr = false;
+        savePersistentAssetsToStorage(null, '', null, null);
+        renderAll();
+        showToast('ล้างรูป QR Code แล้ว', 'info');
+      });
+
+      document.getElementById('input-brand-name').addEventListener('input', (e) => {
+        state.brandName = e.target.value;
+        savePersistentAssetsToStorage();
+        renderAll();
+      });
+
+      document.getElementById('input-line-id').addEventListener('input', (e) => {
+        state.lineId = e.target.value;
+        savePersistentAssetsToStorage();
+        renderAll();
+      });
+
+      document.getElementById('input-tagline').addEventListener('input', (e) => {
+        state.tagline = e.target.value;
+        savePersistentAssetsToStorage();
+        renderAll();
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', () => {
+        document.getElementById('image-preview-modal').classList.add('hidden');
+      });
+
+      document.getElementById('image-preview-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'image-preview-modal') {
+          e.currentTarget.classList.add('hidden');
+        }
+      });
+    }
+
+    async function loadPridiFontsAndRedraw() {
+      if (!document.fonts) return;
+      const weights = ['400', '500', '600', '700'];
+      try {
+        await Promise.all(
+          weights.map((w) => document.fonts.load(`${w} 48px 'Pridi'`).catch(() => null))
+        );
+      } catch (_err) {
+        // Keep synchronous render intact
+      }
+      renderAll();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureAll57NumbersInitialized();
+      loadPersistentAssetsFromStorage();
+      bindEvents();
+      renderAll();
+
+      loadPridiFontsAndRedraw();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready
+          .then(() => {
+            renderAll();
+          })
+          .catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
