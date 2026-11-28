@@ -664,7 +664,7 @@
       <div class="lg:col-span-6 clean-panel rounded-3xl p-4 sm:p-6 space-y-4">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">แก้ไขตัวเลขใบที่เลือก</h2>
-          <p class="text-xs text-slate-600">3 ตัว (3 ชุด) • เลขวิ่งขาวใหญ่ (106px) บน/ล่าง + เลข 2 ตัว (แถวละ 3 ชุดเรียงน้อยไปมาก) • ระวังเบิ้ลขาวใหญ่ (66px) • วิน (6 หลัก)</p>
+          <p class="text-xs text-slate-600">3 ตัว (3 ชุด) • เลขวิ่งขาวใหญ่ (106px) บน/ล่าง + เลข 2 ตัว (แถวละ 3 ชุดเรียงน้อยไปมาก) • ระวังเบิ้ลขาวใหญ่ (58px) • วิน (6 หลัก)</p>
         </div>
 
         <div>
@@ -698,7 +698,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
-            <label class="block text-xs font-bold text-slate-800">ระวัง (เลขเบิ้ลสีขาวใหญ่ 66px 2 ชุด)</label>
+            <label class="block text-xs font-bold text-slate-800">ระวัง (เลขเบิ้ลสีขาวใหญ่ 58px 2 ชุด)</label>
             <div class="grid grid-cols-2 gap-2">
               <input id="edit-caution-1" type="text" maxlength="2" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
               <input id="edit-caution-2" type="text" maxlength="2" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
@@ -1859,8 +1859,9 @@
      * Renders a complete 600x600 lottery tip-sheet card for item `id` into `targetCanvas`
      * (or `#card-canvas-${id}`) with Pridi typography, circular flag tucked snugly next to
      * the centered title (+VIP when enabled), compact 3-digit spacing, 106px white run digits
-     * positioned closer to their 2-digit gold pairs, 66px white caution double numbers spaced
-     * cleanly to the right of the QR code, "วิน" + 6-digit number, and bottom-right date.
+     * with tightly spaced 2-digit gold pairs, 58px white caution double numbers matching the
+     * 2-digit size and spaced cleanly to the right of the QR code, "วิน" + 6-digit number,
+     * and bottom-right date.
      */
     function renderCard(id, targetCanvas = null) {
       ensureAll57NumbersInitialized();
@@ -1931,10 +1932,10 @@
           });
         });
 
-        // 4. Top row: 106px white runTop positioned closer horizontally to 2-digit gold pairs (topPairs)
-        const runX = 112;
-        const r2StartX = 248;
-        const r2Spacing = 124;
+        // 4. Top row: 106px white runTop with tightly spaced 2-digit gold pairs (topPairs)
+        const runX = 122;
+        const r2StartX = 294;
+        const r2Spacing = 84;
 
         drawOutlinedText(ctx, cardData.runTop, runX, 266, {
           fontSize: 106,
@@ -1959,7 +1960,7 @@
           });
         });
 
-        // 5. Bottom row: 106px white runBottom positioned closer horizontally to 2-digit gold pairs (botPairs)
+        // 5. Bottom row: 106px white runBottom with tightly spaced 2-digit gold pairs (botPairs)
         drawOutlinedText(ctx, cardData.runBottom, runX, 376, {
           fontSize: 106,
           fill: '#ffffff',
@@ -1983,7 +1984,7 @@
           });
         });
 
-        // 6. "ระวัง" + 66px white caution1 and caution2 placed clearly to the right of the QR code
+        // 6. "ระวัง" + 58px white caution1 and caution2 matching 2-digit size, clear of QR code
         drawOutlinedText(ctx, 'ระวัง', 324, 444, {
           fontSize: 40,
           fill: '#FF3B1F',
@@ -1995,22 +1996,22 @@
           shadowOffsetY: 4
         });
 
-        drawOutlinedText(ctx, cardData.caution1, 424, 444, {
-          fontSize: 66,
+        drawOutlinedText(ctx, cardData.caution1, 426, 444, {
+          fontSize: 58,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 12,
+          strokeWidth: 11,
           align: 'center',
           shadowColor: 'rgba(0,0,0,0.6)',
           shadowBlur: 9,
           shadowOffsetY: 4
         });
 
-        drawOutlinedText(ctx, cardData.caution2, 530, 444, {
-          fontSize: 66,
+        drawOutlinedText(ctx, cardData.caution2, 518, 444, {
+          fontSize: 58,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 12,
+          strokeWidth: 11,
           align: 'center',
           shadowColor: 'rgba(0,0,0,0.6)',
           shadowBlur: 9,
@@ -2070,29 +2071,29 @@
           stroke: '#09090b',
           strokeWidth: 10
         });
-        drawOutlinedText(ctx, cardData.runTop, 112, 266, {
+        drawOutlinedText(ctx, cardData.runTop, 122, 266, {
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
           strokeWidth: 13
         });
-        drawOutlinedText(ctx, cardData.topPairs.join('  '), 372, 266, {
-          fontSize: 56,
+        drawOutlinedText(ctx, cardData.topPairs.join(' '), 378, 266, {
+          fontSize: 58,
           fill: '#ffd426',
           stroke: '#09090b',
-          strokeWidth: 9
+          strokeWidth: 10
         });
-        drawOutlinedText(ctx, cardData.runBottom, 112, 376, {
+        drawOutlinedText(ctx, cardData.runBottom, 122, 376, {
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
           strokeWidth: 13
         });
-        drawOutlinedText(ctx, cardData.botPairs.join('  '), 372, 376, {
-          fontSize: 56,
+        drawOutlinedText(ctx, cardData.botPairs.join(' '), 378, 376, {
+          fontSize: 58,
           fill: '#ffd426',
           stroke: '#09090b',
-          strokeWidth: 9
+          strokeWidth: 10
         });
         drawOutlinedText(ctx, `ระวัง  ${cardData.caution1}  ${cardData.caution2}`, 426, 444, {
           fontSize: 58,
