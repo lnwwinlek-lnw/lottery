@@ -99,34 +99,38 @@
       background: #CBD5E1;
       border-radius: 9999px;
     }
+
+    .safe-pb-mobile {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.65rem);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
+<body class="min-h-screen flex flex-col pb-20 md:pb-0 selection:bg-red-100 selection:text-red-900">
   <!-- Toast Banner -->
   <div
     id="toast-banner"
-    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 bg-white text-slate-900 border-slate-200"
+    class="fixed bottom-20 md:bottom-5 right-4 left-4 md:left-auto md:right-5 z-50 hidden md:max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 bg-white text-slate-900 border-slate-200"
     role="status"
     aria-live="polite"
   ></div>
 
-  <!-- Image Preview & Fallback Copy/Save Modal -->
+  <!-- Image Preview & Mobile Copy/Save/Share Modal -->
   <div
     id="image-preview-modal"
-    class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4"
+    class="fixed inset-0 z-50 hidden bg-slate-950/65 flex items-center justify-center p-4"
   >
     <div class="clean-panel rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 id="modal-preview-title" class="text-base sm:text-lg font-bold text-slate-900">ตัวอย่างรูปภาพใบหวย</h3>
           <p id="modal-preview-subtitle" class="text-xs text-slate-600">
-            คลิกขวาหรือกดค้างที่รูปภาพเพื่อคัดลอก หรือกดปุ่มบันทึก PNG ด้านล่าง
+            บนโทรศัพท์: แตะค้างที่รูปเพื่อคัดลอก/บันทึก หรือกดปุ่มด้านล่าง
           </p>
         </div>
         <button
           id="btn-close-modal"
           type="button"
-          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer shrink-0"
         >
           ปิด
         </button>
@@ -137,19 +141,66 @@
           id="modal-preview-img"
           src=""
           alt="ตัวอย่างรูปใบหวยที่สร้างแล้ว"
-          class="w-full h-full object-contain"
+          class="w-full h-full object-contain select-all"
         />
       </div>
 
-      <div class="flex items-center justify-end gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button
+          id="btn-modal-copy-img"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl primary-red-btn text-xs sm:text-sm font-bold transition cursor-pointer text-center"
+        >
+          คัดลอกรูปภาพ
+        </button>
+        <button
+          id="btn-modal-share-save"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl amber-gold-btn text-xs sm:text-sm font-bold transition cursor-pointer text-center"
+        >
+          บันทึกลงมือถือ / แชร์
+        </button>
         <a
           id="modal-download-link"
           href="#"
           download="lottery-card.png"
-          class="px-4 py-2.5 rounded-xl primary-red-btn text-xs sm:text-sm font-bold transition"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition text-center flex items-center justify-center"
         >
-          ดาวน์โหลดไฟล์ PNG
+          ดาวน์โหลด PNG
         </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Mobile Bottom Quick Action Bar (Copy & Save directly on phone) -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg px-3 pt-2.5 safe-pb-mobile">
+    <div class="flex items-center justify-between gap-2 max-w-lg mx-auto">
+      <div class="min-w-0 flex-1 pr-1">
+        <div id="mobile-bar-title" class="text-xs font-bold text-slate-900 truncate">#35 ฮานอย ปกติ</div>
+        <div class="text-[10px] text-slate-500">จัดการใบที่กำลังเลือก</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btn-mobile-copy"
+          type="button"
+          class="px-3 py-2 rounded-xl primary-red-btn text-xs font-bold cursor-pointer active:scale-95 transition"
+        >
+          คัดลอกรูป
+        </button>
+        <button
+          id="btn-mobile-save"
+          type="button"
+          class="px-3 py-2 rounded-xl amber-gold-btn text-xs font-bold cursor-pointer active:scale-95 transition"
+        >
+          บันทึก
+        </button>
+        <button
+          id="btn-mobile-reroll"
+          type="button"
+          class="px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer active:scale-95 transition"
+        >
+          สุ่ม
+        </button>
       </div>
     </div>
   </div>
@@ -891,11 +942,6 @@
       return pool.slice(0, count);
     }
 
-    /**
-     * Derives the 6-digit "วิน" string strictly from the digits distributed across the card's
-     * numbers (runTop, runBottom, topPairs, botPairs, trio1..3) so every digit in win6
-     * matches the numbers shown on the sheet.
-     */
     function deriveWin6FromDistributedNumbers(runTop, runBottom, topPairs, botPairs, trios, rng = Math.random) {
       const orderedUnique = [];
       const pushChar = (ch) => {
@@ -918,17 +964,6 @@
       return orderedUnique.slice(0, 6).join('');
     }
 
-    /**
-     * Generates a complete number set with matched two-row structure:
-     * - Row 1 has `runTop` and 3 two-digit numbers (`topPairs`) all starting with `runTop`
-     *   (e.g., runTop=2 -> 20, 26, 29), sorted ascending numerically.
-     * - Row 2 has `runBottom` and 3 two-digit numbers (`botPairs`) all starting with `runBottom`
-     *   (e.g., runBottom=5 -> 50, 56, 59), sorted ascending numerically.
-     * - Trailing units digits are harmonized across Row 1 and Row 2 (e.g., 0, 6, 9 -> 20, 26, 29
-     *   and 50, 56, 59; or in 'linked' mode sharing matched trailing digits across both rows).
-     * - No double digits (e.g., no 22 or 55) and no duplicates with caution numbers (`caution1`, `caution2`).
-     * - "วิน" (win6) is derived strictly from the digits distributed across the card.
-     */
     function generateNumberSet(mode = 'linked', existingRun = null, rng = Math.random) {
       let d1;
       let d2;
@@ -949,12 +984,10 @@
         d2 = pair[1];
       }
 
-      // Caution double numbers use d1d1 and d2d2; no two-digit pair may be a double or match caution
       const caution1 = `${d1}${d1}`;
       const caution2 = `${d2}${d2}`;
       const forbiddenSet = new Set([caution1, caution2]);
 
-      // Choose 3 distinct trailing units digits (excluding d1 and d2 so neither row ever produces a double)
       const sharedTails = pickDistinctDigits(3, [d1, d2], rng).sort((a, b) => a - b);
 
       let topPairs;
@@ -1001,7 +1034,6 @@
       }
       botPairs = botPairs.slice(0, 3).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
 
-      // Build 3-digit numbers using digits harmonized with the distributed set
       const tailA = parseInt(topPairs[0][1], 10);
       const tailB = parseInt(topPairs[1][1], 10);
       const tailC = parseInt(botPairs[2][1], 10);
@@ -1075,10 +1107,60 @@
       cardsById: createInitialCardsMap(initialDateStr)
     };
 
-    /**
-     * Builds the display title for a card, cleanly appending "+VIP" when `cardData.isVip` is enabled
-     * without duplicating "+VIP" or mutating the stored base title.
-     */
+    // Tracks the active modal image state so Copy/Save/Share buttons in modal work seamlessly on mobile
+    let currentModalState = {
+      dataUrl: '',
+      title: 'lottery-card',
+      filename: 'lottery-card.png'
+    };
+
+    function isMobileOrTouchDevice() {
+      return (
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '') ||
+        (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024)
+      );
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl).split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+      const binStr = atob(parts[1] || '');
+      const len = binStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binStr.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+
+    function canvasToPngBlob(canvas) {
+      return new Promise((resolve) => {
+        try {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              resolve(blob);
+            } else {
+              resolve(dataUrlToBlob(canvas.toDataURL('image/png')));
+            }
+          }, 'image/png');
+        } catch (_err) {
+          resolve(dataUrlToBlob(canvas.toDataURL('image/png')));
+        }
+      });
+    }
+
+    async function copyPngBlobToClipboard(blobPromiseOrBlob) {
+      if (!navigator.clipboard || typeof ClipboardItem === 'undefined' || !navigator.clipboard.write) {
+        throw new Error('Clipboard API unsupported');
+      }
+      // Passing a Promise<Blob> directly inside ClipboardItem satisfies iOS Safari user-activation rules
+      const item = new ClipboardItem({
+        'image/png': Promise.resolve(blobPromiseOrBlob)
+      });
+      await navigator.clipboard.write([item]);
+    }
+
     function getCardDisplayTitle(sched, cardData) {
       const base = String(cardData?.customName || sched.name).trim() || sched.name;
       if (cardData?.isVip) {
@@ -1088,9 +1170,6 @@
       return base;
     }
 
-    /**
-     * Compresses an uploaded image via an offscreen canvas to fit comfortably inside localStorage quota.
-     */
     function compressImageToDataUrl(img, maxDim = 960, quality = 0.82, mimeType = 'image/jpeg') {
       try {
         const w = img.naturalWidth || img.width || 600;
@@ -1110,10 +1189,6 @@
       }
     }
 
-    /**
-     * Persists background image, custom QR image, theme, and branding fields to localStorage,
-     * falling back to automatic canvas compression if QuotaExceededError occurs.
-     */
     function savePersistentAssetsToStorage(rawBgUrl = null, rawQrUrl = null, imgForBg = null, imgForQr = null) {
       const candidateBg = rawBgUrl !== null ? rawBgUrl : state.customBgUrl;
       const candidateQr = rawQrUrl !== null ? rawQrUrl : state.customQrUrl;
@@ -1248,10 +1323,6 @@
       return SCHEDULE_57.find((s) => s.id === id) || SCHEDULE_57[0];
     }
 
-    /**
-     * Synchronously guarantees every card (#1-#57) has complete, non-empty numbers
-     * (trio1, trio2, trio3, runTop, topPairs [3], runBottom, botPairs [3], caution1, caution2, win6).
-     */
     function ensureAll57NumbersInitialized() {
       const fallbackDate = state.dateStr || getFormattedLiveDate(state.dateFormat);
       SCHEDULE_57.forEach((sched, idx) => {
@@ -1311,7 +1382,7 @@
         info: 'bg-white text-slate-900 border-slate-300'
       };
 
-      el.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 ${palette[type] || palette.info}`;
+      el.className = `fixed bottom-20 md:bottom-5 right-4 left-4 md:left-auto md:right-5 z-50 md:max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 ${palette[type] || palette.info}`;
       el.textContent = message;
       el.classList.remove('hidden');
 
@@ -1327,9 +1398,16 @@
       const titleEl = document.getElementById('modal-preview-title');
       const subEl = document.getElementById('modal-preview-subtitle');
 
+      const safeFilename = `${title.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_') || 'lottery-card'}.png`;
+      currentModalState = {
+        dataUrl,
+        title,
+        filename: safeFilename
+      };
+
       img.src = dataUrl;
       link.href = dataUrl;
-      link.download = `${title.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_') || 'lottery-card'}.png`;
+      link.download = safeFilename;
       titleEl.textContent = title;
       if (subtitle) subEl.textContent = subtitle;
 
@@ -1850,10 +1928,6 @@
       ctx.restore();
     }
 
-    /**
-     * Renders a complete 600x600 lottery tip-sheet card for item `id` into `targetCanvas`
-     * (or `#card-canvas-${id}`) with Pridi typography and balanced spacing across all blocks.
-     */
     function renderCard(id, targetCanvas = null) {
       ensureAll57NumbersInitialized();
       const sched = getScheduleById(id);
@@ -1870,14 +1944,12 @@
       const theme = BG_THEMES[state.bgTheme] || BG_THEMES['chinese-red'];
 
       try {
-        // 1. Background
         if (state.customBgImage && state.customBgImage.complete && state.customBgImage.naturalWidth > 0) {
           ctx.drawImage(state.customBgImage, 0, 0, 600, 600);
         } else {
           drawDefaultBackground(ctx, state.bgTheme);
         }
 
-        // 2. Centered group: Circular flag tucked snugly right beside the title (+VIP if enabled)
         const titleText = getCardDisplayTitle(sched, cardData);
         const flagCode = cardData.flag || sched.flag;
         const titleFontSize = titleText.length > 17 ? 34 : titleText.length > 13 ? 40 : 46;
@@ -1907,7 +1979,6 @@
           shadowOffsetY: 4
         });
 
-        // 3. Three 3-digit numbers (64px gold Pridi font, compact spacing r3Spacing = 148, y = 166)
         const trios = [cardData.trio1, cardData.trio2, cardData.trio3];
         const r3Spacing = 148;
         const r3StartX = 300 - r3Spacing;
@@ -1923,8 +1994,6 @@
           });
         });
 
-        // 4. Row 1 & Row 2: 106px white run digits at runX = 118 with balanced breathing room
-        // before three 2-digit gold numbers (58px at r2StartX = 258, r2Spacing = 104)
         const runX = 118;
         const r2StartX = 258;
         const r2Spacing = 104;
@@ -1975,8 +2044,6 @@
           });
         });
 
-        // 5. Caution section ("ระวัง" + 2 caution numbers) positioned above QR box (y = 460)
-        // with clear breathing room from the QR code box
         drawOutlinedText(ctx, 'ระวัง', 342, 434, {
           fontSize: 38,
           fill: '#FF3B1F',
@@ -2010,7 +2077,6 @@
           shadowOffsetY: 4
         });
 
-        // 6. "วิน" + 6-digit number (win6) at y = 508
         drawOutlinedText(ctx, 'วิน', 332, 508, {
           fontSize: 44,
           fill: theme.goldText,
@@ -2031,12 +2097,10 @@
           shadowOffsetY: 4
         });
 
-        // 7. Bottom-left built-in branding & QR
         if (!state.customBgUrl && !state.hideBuiltInBranding) {
           drawBottomLeftBrandAndQr(ctx);
         }
 
-        // 8. Bottom-right date (x = 514, y = 574, 28px)
         const finalDate = String(cardData.dateStr || state.dateStr || getFormattedLiveDate(state.dateFormat)).trim();
         drawOutlinedText(ctx, finalDate, 514, 574, {
           fontSize: 28,
@@ -2144,33 +2208,72 @@
       const originalText = btnEl ? btnEl.textContent : '';
 
       try {
-        if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
-          const blob = await new Promise((resolve, reject) => {
-            canvas.toBlob((b) => {
-              if (b) resolve(b);
-              else reject(new Error('toBlob returned null'));
-            }, 'image/png');
-          });
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          if (btnEl) {
-            btnEl.textContent = 'คัดลอกแล้ว!';
-            setTimeout(() => {
-              btnEl.textContent = originalText;
-            }, 1400);
-          }
-          showToast(`คัดลอกรูป "${labelTitle}" ลงคลิปบอร์ดแล้ว`, 'success');
-          return;
+        const blobPromise = canvasToPngBlob(canvas);
+        await copyPngBlobToClipboard(blobPromise);
+        if (btnEl) {
+          btnEl.textContent = 'คัดลอกแล้ว!';
+          setTimeout(() => {
+            btnEl.textContent = originalText;
+          }, 1400);
         }
+        showToast(`คัดลอกรูป "${labelTitle}" ลงคลิปบอร์ดแล้ว`, 'success');
+        return;
       } catch (_err) {
-        // Fallback modal when clipboard image write is restricted
+        // Mobile Safari / in-app browser fallback modal
       }
 
       openImageModal(
         dataUrl,
         labelTitle,
-        'เบราว์เซอร์จำกัดการคัดลอกรูปอัตโนมัติ — คลิกขวาหรือกดค้างที่รูปเพื่อคัดลอก หรือกดดาวน์โหลด PNG'
+        'แตะค้างที่รูปภาพด้านล่างแล้วเลือก "คัดลอก (Copy)" หรือกดปุ่มด้านล่าง'
       );
-      showToast(`เปิดตัวอย่างรูป "${labelTitle}" พร้อมคัดลอก/บันทึก`, 'info');
+      showToast(`เปิดรูป "${labelTitle}" — แตะค้างที่รูปเพื่อคัดลอกได้ทันที`, 'info');
+    }
+
+    async function shareOrDownloadPng(blob, dataUrl, safeFilename, titleLabel) {
+      // On mobile/tablet, prefer Web Share API with image File so users get native "Save Image" / LINE share sheet
+      if (isMobileOrTouchDevice() && navigator.share && typeof File !== 'undefined') {
+        try {
+          const imageFile = new File([blob], safeFilename, { type: 'image/png' });
+          if (!navigator.canShare || navigator.canShare({ files: [imageFile] })) {
+            await navigator.share({
+              files: [imageFile],
+              title: titleLabel || safeFilename
+            });
+            return 'shared';
+          }
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === 'AbortError') {
+            return 'cancelled';
+          }
+          // Fall through to standard anchor download / modal fallback
+        }
+      }
+
+      // Standard <a download> using Blob URL (more reliable than huge data URLs on mobile browsers)
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = safeFilename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+
+      // On iOS Safari where <a download> may open in-tab without saving to Photos, also show modal helper
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        openImageModal(
+          dataUrl,
+          titleLabel || safeFilename,
+          'บน iPhone/iPad: แตะค้างที่รูปภาพด้านล่างแล้วเลือก "บันทึกรูปภาพ (Save to Photos)"'
+        );
+        return 'ios-modal';
+      }
+
+      return 'downloaded';
     }
 
     async function handleSaveCanvasPng(canvasId, filenameBase, btnEl, itemId = state.activeItemId) {
@@ -2182,22 +2285,27 @@
 
       renderCard(itemId, canvas);
       const dataUrl = canvas.toDataURL('image/png');
+      const blob = await canvasToPngBlob(canvas);
       const safeName = `${filenameBase || 'lottery-card'}`.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_');
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `${safeName}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const fullFilename = `${safeName}.png`;
 
-      if (btnEl) {
+      const outcome = await shareOrDownloadPng(blob, dataUrl, fullFilename, filenameBase);
+
+      if (outcome !== 'cancelled' && btnEl) {
         const prev = btnEl.textContent;
         btnEl.textContent = 'บันทึกแล้ว!';
         setTimeout(() => {
           btnEl.textContent = prev;
         }, 1200);
       }
-      showToast(`บันทึกไฟล์ ${safeName}.png แล้ว`, 'success');
+
+      if (outcome === 'shared') {
+        showToast(`เปิดเมนูบันทึกรูปภาพ/แชร์ "${safeName}.png" แล้ว`, 'success');
+      } else if (outcome === 'ios-modal') {
+        showToast('แตะค้างที่รูปภาพเพื่อบันทึกลงอัลบั้มรูปในเครื่อง', 'info');
+      } else if (outcome === 'downloaded') {
+        showToast(`บันทึกไฟล์ ${safeName}.png แล้ว`, 'success');
+      }
     }
 
     function randomizeSingleCard(itemId) {
@@ -2367,6 +2475,11 @@
       document.getElementById('featured-center-time').textContent =
         `ปิดรับ ${activeSched.close} | ออกผล ${activeSched.result}`;
 
+      const mobileBarTitle = document.getElementById('mobile-bar-title');
+      if (mobileBarTitle) {
+        mobileBarTitle.textContent = `#${activeSched.no} ${activeTitle}`;
+      }
+
       renderCard(activeSched.id, document.getElementById('featured-center-canvas'));
 
       const selectEl = document.getElementById('select-active-item');
@@ -2514,19 +2627,19 @@
           <div class="grid grid-cols-3 gap-1.5 pt-0.5">
             <button
               type="button"
-              class="btn-copy-card px-2 py-2 rounded-xl primary-red-btn text-xs font-bold transition cursor-pointer"
+              class="btn-copy-card px-2 py-2.5 sm:py-2 rounded-xl primary-red-btn text-xs font-bold transition cursor-pointer"
             >
               คัดลอกรูป
             </button>
             <button
               type="button"
-              class="btn-save-card px-2 py-2 rounded-xl amber-gold-btn text-xs font-bold transition cursor-pointer"
+              class="btn-save-card px-2 py-2.5 sm:py-2 rounded-xl amber-gold-btn text-xs font-bold transition cursor-pointer"
             >
               บันทึก PNG
             </button>
             <button
               type="button"
-              class="btn-reroll-card px-2 py-2 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-800 hover:text-red-800 text-xs font-bold transition cursor-pointer"
+              class="btn-reroll-card px-2 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-800 hover:text-red-800 text-xs font-bold transition cursor-pointer"
             >
               สุ่มเลขใบนี้
             </button>
@@ -2664,6 +2777,65 @@
           c.classList.add('card-pop');
         }
         showToast('สุ่มเลขรายการที่เลือกใหม่แล้ว', 'success');
+      });
+
+      // Mobile sticky bottom bar buttons
+      document.getElementById('btn-mobile-copy').addEventListener('click', async (ev) => {
+        const sched = getScheduleById(state.activeItemId);
+        const name = getCardDisplayTitle(sched, state.cardsById[sched.id]);
+        await handleCopyCanvasImage('featured-center-canvas', `#${sched.no} ${name}`, ev.currentTarget, sched.id);
+      });
+
+      document.getElementById('btn-mobile-save').addEventListener('click', async (ev) => {
+        const sched = getScheduleById(state.activeItemId);
+        const name = getCardDisplayTitle(sched, state.cardsById[sched.id]);
+        await handleSaveCanvasPng('featured-center-canvas', `${sched.no}-${name}`, ev.currentTarget, sched.id);
+      });
+
+      document.getElementById('btn-mobile-reroll').addEventListener('click', () => {
+        randomizeSingleCard(state.activeItemId);
+        renderAll();
+        const c = document.getElementById('featured-center-canvas');
+        if (c) {
+          c.classList.remove('card-pop');
+          void c.offsetWidth;
+          c.classList.add('card-pop');
+        }
+        showToast('สุ่มเลขรายการที่เลือกใหม่แล้ว', 'success');
+      });
+
+      // Modal Copy & Mobile Save/Share buttons
+      document.getElementById('btn-modal-copy-img').addEventListener('click', async (ev) => {
+        if (!currentModalState.dataUrl) return;
+        const btn = ev.currentTarget;
+        const prevText = btn.textContent;
+        try {
+          const blob = dataUrlToBlob(currentModalState.dataUrl);
+          await copyPngBlobToClipboard(blob);
+          btn.textContent = 'คัดลอกแล้ว!';
+          setTimeout(() => {
+            btn.textContent = prevText;
+          }, 1400);
+          showToast('คัดลอกรูปลงคลิปบอร์ดแล้ว', 'success');
+        } catch (_err) {
+          showToast('กรุณาแตะค้างที่รูปภาพด้านบน แล้วกด "คัดลอก (Copy)"', 'info');
+        }
+      });
+
+      document.getElementById('btn-modal-share-save').addEventListener('click', async () => {
+        if (!currentModalState.dataUrl) return;
+        const blob = dataUrlToBlob(currentModalState.dataUrl);
+        const outcome = await shareOrDownloadPng(
+          blob,
+          currentModalState.dataUrl,
+          currentModalState.filename,
+          currentModalState.title
+        );
+        if (outcome === 'shared') {
+          showToast('แชร์ / บันทึกรูปภาพเรียบร้อยแล้ว', 'success');
+        } else if (outcome === 'downloaded') {
+          showToast(`บันทึกไฟล์ ${currentModalState.filename} แล้ว`, 'success');
+        }
       });
 
       document.getElementById('btn-featured-reset-card').addEventListener('click', () => {
