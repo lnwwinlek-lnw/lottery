@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ออกแบบใบแนวทางตัวเลข (แยก จ-ศ / ส-อา)</title>
+  <title>ออกแบบใบแนวทางตัวเลข (แยก จ-ศ / ส-อา / รัฐบาลไทย)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -262,7 +262,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Day Mode Switcher: จันทร์-ศุกร์ vs เสาร์-อาทิตย์ -->
+          <!-- Day Mode Switcher: จันทร์-ศุกร์ vs เสาร์-อาทิตย์ vs รัฐบาลไทย -->
           <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-300">
             <button
               id="btn-day-weekday"
@@ -277,6 +277,13 @@
               class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer"
             >
               เสาร์–อาทิตย์ (28)
+            </button>
+            <button
+              id="btn-day-thai"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              รัฐบาลไทย (1)
             </button>
           </div>
 
@@ -465,10 +472,10 @@
             รายการทั้งหมดตามวัน (จันทร์–ศุกร์ 29 รายการ)
           </h2>
           <p class="text-xs text-slate-600">
-            คลิกชื่อรายการเพื่อแสดงบนพรีวิวใหญ่ด้านบน หรือสลับวัน จ–ศ / เสาร์–อา ที่แถบด้านบนสุดได้ทันที
+            คลิกชื่อรายการเพื่อแสดงบนพรีวิวใหญ่ด้านบน หรือสลับ จ–ศ / เสาร์–อา / รัฐบาลไทย ที่แถบด้านบนสุดได้ทันที
           </p>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
           <button
             id="btn-checklist-weekday"
             type="button"
@@ -482,6 +489,13 @@
             class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
           >
             วันเสาร์–อาทิตย์
+          </button>
+          <button
+            id="btn-checklist-thai"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+          >
+            รัฐบาลไทย
           </button>
         </div>
       </div>
@@ -961,7 +975,12 @@
       { id: 'we-28', no: 28, name: 'ดาวโจนส์STAR', close: '00:55', result: '01:30', flag: 'usa' }
     ];
 
-    const ALL_SCHEDULES = [...SCHEDULE_WEEKDAY, ...SCHEDULE_WEEKEND];
+    // รัฐบาลไทย (1 รายการ)
+    const SCHEDULE_THAI = [
+      { id: 'th-01', no: 1, name: 'รัฐบาลไทย', close: '15:20', result: '16:00', flag: 'thailand' }
+    ];
+
+    const ALL_SCHEDULES = [...SCHEDULE_WEEKDAY, ...SCHEDULE_WEEKEND, ...SCHEDULE_THAI];
 
     function detectDefaultDayType() {
       try {
@@ -975,7 +994,15 @@
     }
 
     function getActiveScheduleList() {
-      return state.dayType === 'weekend' ? SCHEDULE_WEEKEND : SCHEDULE_WEEKDAY;
+      if (state.dayType === 'thai') return SCHEDULE_THAI;
+      if (state.dayType === 'weekend') return SCHEDULE_WEEKEND;
+      return SCHEDULE_WEEKDAY;
+    }
+
+    function getDayModeLabel(dayType = state.dayType) {
+      if (dayType === 'thai') return 'รัฐบาลไทย';
+      if (dayType === 'weekend') return 'วันเสาร์–อาทิตย์';
+      return 'วันจันทร์–ศุกร์';
     }
 
     function getFormattedLiveDate(format = 'BE2') {
@@ -2342,7 +2369,7 @@
 
     async function handleSaveAllCardsInCurrentDay() {
       const list = getActiveScheduleList();
-      const dayLabel = state.dayType === 'weekend' ? 'เสาร์-อาทิตย์' : 'จันทร์-ศุกร์';
+      const dayLabel = getDayModeLabel();
       showToast(`กำลังเตรียมรูปภาพทั้งหมด (${list.length} ใบ)...`, 'info');
 
       const generated = [];
@@ -2485,14 +2512,14 @@
     }
 
     function switchDayType(newDayType) {
-      if (newDayType !== 'weekday' && newDayType !== 'weekend') return;
+      if (newDayType !== 'weekday' && newDayType !== 'weekend' && newDayType !== 'thai') return;
       state.dayType = newDayType;
       const list = getActiveScheduleList();
       if (!list.some((s) => s.id === state.activeItemId)) {
         state.activeItemId = list[0].id;
       }
       renderAll();
-      const label = newDayType === 'weekend' ? 'วันเสาร์–อาทิตย์' : 'วันจันทร์–ศุกร์';
+      const label = getDayModeLabel(newDayType);
       showToast(`สลับเป็นชุด${label} (${list.length} รายการ) แล้ว`, 'info');
     }
 
@@ -2551,32 +2578,35 @@
     }
 
     function updateDaySwitcherUI() {
-      const isWeekend = state.dayType === 'weekend';
       const activeCls = 'px-3 py-1.5 rounded-lg primary-red-btn text-xs sm:text-sm font-bold transition cursor-pointer';
       const inactiveCls = 'px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer';
 
       const btnWd = document.getElementById('btn-day-weekday');
       const btnWe = document.getElementById('btn-day-weekend');
-      if (btnWd && btnWe) {
+      const btnTh = document.getElementById('btn-day-thai');
+      if (btnWd && btnWe && btnTh) {
         btnWd.textContent = `จันทร์–ศุกร์ (${SCHEDULE_WEEKDAY.length})`;
         btnWe.textContent = `เสาร์–อาทิตย์ (${SCHEDULE_WEEKEND.length})`;
-        btnWd.className = !isWeekend ? activeCls : inactiveCls;
-        btnWe.className = isWeekend ? activeCls : inactiveCls;
+        btnTh.textContent = `รัฐบาลไทย (${SCHEDULE_THAI.length})`;
+        btnWd.className = state.dayType === 'weekday' ? activeCls : inactiveCls;
+        btnWe.className = state.dayType === 'weekend' ? activeCls : inactiveCls;
+        btnTh.className = state.dayType === 'thai' ? activeCls : inactiveCls;
       }
+
+      const chkActiveCls = 'px-3 py-1.5 rounded-xl primary-red-btn text-xs font-bold cursor-pointer';
+      const chkInactiveCls = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer';
 
       const btnChkWd = document.getElementById('btn-checklist-weekday');
       const btnChkWe = document.getElementById('btn-checklist-weekend');
-      if (btnChkWd && btnChkWe) {
-        btnChkWd.className = !isWeekend
-          ? 'px-3 py-1.5 rounded-xl primary-red-btn text-xs font-bold cursor-pointer'
-          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer';
-        btnChkWe.className = isWeekend
-          ? 'px-3 py-1.5 rounded-xl primary-red-btn text-xs font-bold cursor-pointer'
-          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer';
+      const btnChkTh = document.getElementById('btn-checklist-thai');
+      if (btnChkWd && btnChkWe && btnChkTh) {
+        btnChkWd.className = state.dayType === 'weekday' ? chkActiveCls : chkInactiveCls;
+        btnChkWe.className = state.dayType === 'weekend' ? chkActiveCls : chkInactiveCls;
+        btnChkTh.className = state.dayType === 'thai' ? chkActiveCls : chkInactiveCls;
       }
 
       const list = getActiveScheduleList();
-      const dayLabel = isWeekend ? 'วันเสาร์–อาทิตย์' : 'วันจันทร์–ศุกร์';
+      const dayLabel = getDayModeLabel();
 
       const featuredPill = document.getElementById('featured-day-pill');
       if (featuredPill) {
@@ -2955,8 +2985,10 @@
     function bindEvents() {
       document.getElementById('btn-day-weekday').addEventListener('click', () => switchDayType('weekday'));
       document.getElementById('btn-day-weekend').addEventListener('click', () => switchDayType('weekend'));
+      document.getElementById('btn-day-thai').addEventListener('click', () => switchDayType('thai'));
       document.getElementById('btn-checklist-weekday').addEventListener('click', () => switchDayType('weekday'));
       document.getElementById('btn-checklist-weekend').addEventListener('click', () => switchDayType('weekend'));
+      document.getElementById('btn-checklist-thai').addEventListener('click', () => switchDayType('thai'));
 
       document.getElementById('btn-zoom-fit').addEventListener('click', () => {
         state.previewZoom = 'fit';
