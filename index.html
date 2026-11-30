@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ออกแบบใบแนวทางตัวเลข 57 รายการ</title>
+  <title>ออกแบบใบแนวทางตัวเลข (แยก จ-ศ / ส-อา)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Pridi:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* Clean light ivory/slate website typography & layout */
     * {
       box-sizing: border-box;
     }
@@ -114,7 +113,7 @@
     aria-live="polite"
   ></div>
 
-  <!-- Image Preview & Mobile Copy/Save/Share Modal -->
+  <!-- Single Image Preview & Mobile Copy/Save/Share Modal -->
   <div
     id="image-preview-modal"
     class="fixed inset-0 z-50 hidden bg-slate-950/65 flex items-center justify-center p-4"
@@ -172,12 +171,48 @@
     </div>
   </div>
 
-  <!-- Sticky Mobile Bottom Quick Action Bar (Copy & Save directly on phone) -->
+  <!-- Batch Mobile Save Modal (Fallback if multi-file share isn't supported) -->
+  <div
+    id="batch-save-modal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/70 flex items-center justify-center p-4"
+  >
+    <div class="clean-panel rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <div>
+          <h3 id="batch-modal-title" class="text-base sm:text-lg font-bold text-slate-900">บันทึกรูปทั้งหมดลงโทรศัพท์</h3>
+          <p class="text-xs text-slate-600">
+            กดปุ่ม "แชร์ / บันทึกทั้งหมดทีเดียว" หรือแตะค้างที่รูปแต่ละใบเพื่อบันทึกลงอัลบั้มรูป
+          </p>
+        </div>
+        <button
+          id="btn-close-batch-modal"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer shrink-0"
+        >
+          ปิด
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-batch-native-share"
+          type="button"
+          class="flex-1 px-4 py-2.5 rounded-xl primary-red-btn text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          แชร์ / บันทึกรูปทั้งหมดทีเดียว
+        </button>
+      </div>
+
+      <div id="batch-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto thin-scroll pr-1 py-1"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Mobile Bottom Quick Action Bar -->
   <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg px-3 pt-2.5 safe-pb-mobile">
     <div class="flex items-center justify-between gap-2 max-w-lg mx-auto">
       <div class="min-w-0 flex-1 pr-1">
-        <div id="mobile-bar-title" class="text-xs font-bold text-slate-900 truncate">#35 ฮานอย ปกติ</div>
-        <div class="text-[10px] text-slate-500">จัดการใบที่กำลังเลือก</div>
+        <div id="mobile-bar-title" class="text-xs font-bold text-slate-900 truncate">#1 ลาวExtra</div>
+        <div id="mobile-bar-day-label" class="text-[10px] text-slate-500">ชุดวันจันทร์-ศุกร์</div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button
@@ -211,11 +246,11 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-              ออกแบบใบแนวทางตัวเลข 57 รายการ
+            <h1 id="main-app-title" class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+              ออกแบบใบแนวทางตัวเลข
             </h1>
-            <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
-              600×600 Canvas • #1–#57 • ตัวเลขบนภาพ: Pridi
+            <span id="header-count-badge" class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
+              600×600 Canvas • Pridi
             </span>
             <span
               id="saved-bg-status-badge"
@@ -227,19 +262,37 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Day Mode Switcher: จันทร์-ศุกร์ vs เสาร์-อาทิตย์ -->
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-300">
+            <button
+              id="btn-day-weekday"
+              type="button"
+              class="px-3 py-1.5 rounded-lg primary-red-btn text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              จันทร์–ศุกร์ (29)
+            </button>
+            <button
+              id="btn-day-weekend"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              เสาร์–อาทิตย์ (28)
+            </button>
+          </div>
+
           <button
-            id="btn-top-random-all-57"
+            id="btn-top-random-all"
             type="button"
             class="px-3.5 py-2.5 rounded-xl primary-red-btn text-xs sm:text-sm font-bold transition cursor-pointer"
           >
-            สุ่มเลขทุกรายการ (57 ใบ)
+            สุ่มเลขทุกรายการ
           </button>
 
           <label
             for="quick-upload-bg-top"
             class="px-3.5 py-2.5 rounded-xl amber-gold-btn text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
           >
-            <span>อัปโหลดพื้นหลังของคุณ</span>
+            <span>อัปโหลดพื้นหลัง</span>
             <input id="quick-upload-bg-top" type="file" accept="image/*" class="hidden" />
           </label>
 
@@ -254,7 +307,7 @@
           <button
             id="btn-top-save-all-png"
             type="button"
-            class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs sm:text-sm font-bold transition cursor-pointer"
+            class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-xs text-xs sm:text-sm font-bold transition cursor-pointer"
           >
             บันทึก PNG ทั้งหมด
           </button>
@@ -288,26 +341,26 @@
           <a href="#featured-center-preview" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 font-semibold transition">
             พรีวิวใหญ่ตรงกลาง
           </a>
-          <a href="#checklist-57-bar" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 font-semibold transition">
-            เช็กลิสต์ #1–#57
+          <a href="#checklist-bar" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 font-semibold transition">
+            เช็กลิสต์รายการ
           </a>
           <a href="#editor-workbench" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 font-semibold transition">
             แก้ไขรายใบ
           </a>
-          <a href="#cards-57-grid" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-800 font-bold transition">
-            ใบหวยทั้งหมด 57 ใบ
+          <a id="nav-all-cards-link" href="#cards-grid-section" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-800 font-bold transition">
+            ใบหวยทั้งหมด
           </a>
         </div>
 
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <input
-            id="input-filter-57"
+            id="input-filter-items"
             type="text"
-            placeholder="ค้นหาชื่อหวย, ลำดับ #1-#57 หรือเวลา..."
+            placeholder="ค้นหาชื่อหวย, ลำดับ # หรือเวลา..."
             class="w-full sm:w-72 px-3 py-1.5 rounded-xl clean-input text-xs font-semibold"
           />
           <button
-            id="btn-clear-filter-57"
+            id="btn-clear-filter-items"
             type="button"
             class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shrink-0 cursor-pointer"
           >
@@ -325,15 +378,15 @@
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
-              หน้าต่างพรีวิวใหญ่ตรงกลาง • Canvas 600×600 px
+            <span id="featured-day-pill" class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
+              ชุดวันจันทร์–ศุกร์ • Canvas 600×600 px
             </span>
             <span id="featured-center-time" class="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-lg">
-              ปิดรับ 18:05 | ออกผล 18:30
+              ปิดรับ --:-- | ออกผล --:--
             </span>
           </div>
           <h2 id="featured-center-title" class="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
-            #35 ฮานอย ปกติ
+            #1 ลาวExtra
           </h2>
         </div>
 
@@ -404,24 +457,36 @@
       </div>
     </section>
 
-    <!-- 57-Item Quick-Jump Checklist Bar -->
-    <section id="checklist-57-bar" class="clean-panel rounded-3xl p-4 sm:p-5 space-y-3">
+    <!-- Quick-Jump Checklist Bar -->
+    <section id="checklist-bar" class="clean-panel rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="audit-completeness-heading" class="text-base sm:text-lg font-bold text-slate-900">
-            ครบทั้ง 57 รายการ (#1–#57) • พร้อมตัวเลขครบ 57/57 ใบทันที
+          <h2 id="checklist-heading" class="text-base sm:text-lg font-bold text-slate-900">
+            รายการทั้งหมดตามวัน (จันทร์–ศุกร์ 29 รายการ)
           </h2>
           <p class="text-xs text-slate-600">
-            คลิกชื่อรายการเพื่อเลือกแสดงบนหน้าต่างพรีวิวใหญ่ด้านบน และเลื่อนไปที่ใบนั้นในรายการด้านล่างทันที
+            คลิกชื่อรายการเพื่อแสดงบนพรีวิวใหญ่ด้านบน หรือสลับวัน จ–ศ / เสาร์–อา ที่แถบด้านบนสุดได้ทันที
           </p>
         </div>
-        <div class="flex items-center gap-2 text-xs font-semibold">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700">คอลัมน์ซ้าย #1–#29</span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700">คอลัมน์ขวา #30–#57</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="btn-checklist-weekday"
+            type="button"
+            class="px-3 py-1.5 rounded-xl primary-red-btn text-xs font-bold cursor-pointer"
+          >
+            วันจันทร์–ศุกร์
+          </button>
+          <button
+            id="btn-checklist-weekend"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+          >
+            วันเสาร์–อาทิตย์
+          </button>
         </div>
       </div>
 
-      <div id="checklist-pills-container" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto thin-scroll pr-1"></div>
+      <div id="checklist-pills-container" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto thin-scroll pr-1"></div>
     </section>
 
     <!-- Editor Workbench & Controls -->
@@ -476,7 +541,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
           <div class="sm:col-span-5">
             <label for="select-active-item" class="block text-xs font-bold text-slate-800 mb-1">
-              เลือกรายการ (#1–#57)
+              เลือกรายการในชุดวัน
             </label>
             <select
               id="select-active-item"
@@ -578,7 +643,7 @@
               type="button"
               class="px-2.5 py-2 rounded-xl primary-red-btn text-xs font-bold cursor-pointer"
             >
-              ใช้วันที่นี้ทั้ง 57 ใบ
+              ใช้วันที่นี้ทุกใบ
             </button>
           </div>
         </div>
@@ -715,7 +780,7 @@
       <div class="lg:col-span-6 clean-panel rounded-3xl p-4 sm:p-6 space-y-4">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">แก้ไขตัวเลขใบที่เลือก</h2>
-          <p class="text-xs text-slate-600">3 ตัว (3 ชุด) • เลขวิ่งขาวใหญ่ (106px) บน/ล่าง + เลข 2 ตัว (แถวละ 3 ชุดเรียงน้อยไปมาก) • ระวังเบิ้ลขาวใหญ่ (58px) • วิน (6 หลัก)</p>
+          <p class="text-xs text-slate-600">3 ตัว (3 ชุด) • เลขวิ่งขาวใหญ่ บน/ล่าง + เลข 2 ตัว (แถวละ 3 ชุดเรียงน้อยไปมาก) • ระวังเบิ้ล • วิน (6 หลัก)</p>
         </div>
 
         <div>
@@ -730,7 +795,7 @@
         <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
           <label class="block text-xs font-bold text-slate-800">แถวที่ 1: เลขวิ่งบน + 2 ตัว (3 ชุดขึ้นต้นด้วยเลขวิ่งบน เรียงน้อยไปมาก)</label>
           <div class="grid grid-cols-4 gap-2">
-            <input id="edit-run-top" type="text" maxlength="1" title="เลขวิ่งบน (ตัวเลขสีขาว 106px)" class="px-2 py-2.5 rounded-xl border-2 border-red-600 bg-white text-red-800 text-center font-bold text-base" />
+            <input id="edit-run-top" type="text" maxlength="1" title="เลขวิ่งบน" class="px-2 py-2.5 rounded-xl border-2 border-red-600 bg-white text-red-800 text-center font-bold text-base" />
             <input id="edit-top-pair-0" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
             <input id="edit-top-pair-1" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
             <input id="edit-top-pair-2" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
@@ -740,7 +805,7 @@
         <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
           <label class="block text-xs font-bold text-slate-800">แถวที่ 2: เลขวิ่งล่าง + 2 ตัว (3 ชุดขึ้นต้นด้วยเลขวิ่งล่าง เรียงน้อยไปมาก)</label>
           <div class="grid grid-cols-4 gap-2">
-            <input id="edit-run-bottom" type="text" maxlength="1" title="เลขวิ่งล่าง (ตัวเลขสีขาว 106px)" class="px-2 py-2.5 rounded-xl border-2 border-red-600 bg-white text-red-800 text-center font-bold text-base" />
+            <input id="edit-run-bottom" type="text" maxlength="1" title="เลขวิ่งล่าง" class="px-2 py-2.5 rounded-xl border-2 border-red-600 bg-white text-red-800 text-center font-bold text-base" />
             <input id="edit-bot-pair-0" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
             <input id="edit-bot-pair-1" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
             <input id="edit-bot-pair-2" type="text" maxlength="2" class="px-2 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
@@ -749,7 +814,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-3.5 rounded-2xl clean-subcard space-y-2">
-            <label class="block text-xs font-bold text-slate-800">ระวัง (เลขเบิ้ลสีขาวใหญ่ 58px 2 ชุด)</label>
+            <label class="block text-xs font-bold text-slate-800">ระวัง (เลขเบิ้ลสีขาวใหญ่ 2 ชุด)</label>
             <div class="grid grid-cols-2 gap-2">
               <input id="edit-caution-1" type="text" maxlength="2" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
               <input id="edit-caution-2" type="text" maxlength="2" class="px-3 py-2.5 rounded-xl clean-input text-center font-bold text-base" />
@@ -764,30 +829,29 @@
       </div>
     </section>
 
-    <!-- All 57 Lottery Cards Grid (#1 to #57) -->
-    <section id="cards-57-grid" class="clean-panel rounded-3xl p-4 sm:p-6 space-y-5">
+    <!-- All Cards Grid -->
+    <section id="cards-grid-section" class="clean-panel rounded-3xl p-4 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
         <div>
-          <h2 class="text-lg sm:text-2xl font-bold text-slate-900">
-            ใบแนวทางครบทั้ง 57 รายการ (#1 – #57)
+          <h2 id="grid-section-title" class="text-lg sm:text-2xl font-bold text-slate-900">
+            ใบแนวทางชุดวันจันทร์–ศุกร์ (29 รายการ)
           </h2>
           <p class="text-xs sm:text-sm text-slate-600">
-            ทุกใบเรนเดอร์สดบน Canvas 600×600 px ด้วยฟอนต์ Pridi — แก้ไขตัวเลข ชื่อหวย หรือติ๊ก +VIP ได้โดยตรงในการ์ดแต่ละใบ
+            ทุกใบเรนเดอร์สดบน Canvas 600×600 px ด้วยฟอนต์ Pridi — ตัวหนังสือคมชัดไม่มีเงา ขอบบางอ่านง่าย
           </p>
         </div>
         <div id="visible-count-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800">
-          แสดง 57 / 57 รายการ
+          แสดง 29 / 29 รายการ
         </div>
       </div>
 
-      <div id="cards-57-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      <div id="cards-grid-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
     </section>
   </main>
 
   <script>
-    // Pridi font family used strictly inside the 600x600 HTML5 Canvas cards
     const PRIDI_FONT_STACK = "'Pridi', 'Noto Sans Thai', 'Leelawadee UI', Tahoma, sans-serif";
-    const STORAGE_KEY_PERSIST = 'banphet_57_persistent_bg_qr_v1';
+    const STORAGE_KEY_PERSIST = 'banphet_day_split_persistent_bg_qr_v3';
 
     const BG_THEMES = {
       'chinese-red': {
@@ -832,71 +896,88 @@
       }
     };
 
-    // Exact 57 lottery items (1..57) from "บ้านเพชร จันทร์-ศุกร์"
-    const SCHEDULE_57 = [
-      { id: 'item-01', no: 1, col: 'L', name: 'ลาว Extra', close: '08:20', result: '08:30', flag: 'laos' },
-      { id: 'item-02', no: 2, col: 'L', name: 'นิเคอิเช้า VIP', close: '08:55', result: '09:05', flag: 'japan' },
-      { id: 'item-03', no: 3, col: 'L', name: 'ฮานอยอาเซียน', close: '09:05', result: '09:30', flag: 'vietnam' },
-      { id: 'item-04', no: 4, col: 'L', name: 'นิเคอิ เช้า', close: '09:20', result: '09:30', flag: 'japan' },
-      { id: 'item-05', no: 5, col: 'L', name: 'จีนเช้า VIP', close: '09:55', result: '10:05', flag: 'china' },
-      { id: 'item-06', no: 6, col: 'L', name: 'จีนเช้า', close: '10:15', result: '10:30', flag: 'china' },
-      { id: 'item-07', no: 7, col: 'L', name: 'ลาวทีวี', close: '10:20', result: '10:30', flag: 'laos' },
-      { id: 'item-08', no: 8, col: 'L', name: 'ฮั่งเส็งเช้า VIP', close: '10:25', result: '10:35', flag: 'hongkong' },
-      { id: 'item-09', no: 9, col: 'L', name: 'ฮั่งเส็ง เช้า', close: '10:50', result: '11:00', flag: 'hongkong' },
-      { id: 'item-10', no: 10, col: 'L', name: 'ฮานอย HD', close: '11:05', result: '11:30', flag: 'vietnam' },
-      { id: 'item-11', no: 11, col: 'L', name: 'ไต้หวัน VIP', close: '11:25', result: '11:35', flag: 'taiwan' },
-      { id: 'item-12', no: 12, col: 'L', name: 'ไต้หวัน', close: '12:05', result: '12:35', flag: 'taiwan' },
-      { id: 'item-13', no: 13, col: 'L', name: 'ฮานอยสตาร์', close: '12:05', result: '12:30', flag: 'vietnam' },
-      { id: 'item-14', no: 14, col: 'L', name: 'เกาหลี VIP', close: '12:25', result: '12:35', flag: 'korea' },
-      { id: 'item-15', no: 15, col: 'L', name: 'เกาหลี', close: '12:40', result: '13:35', flag: 'korea' },
-      { id: 'item-16', no: 16, col: 'L', name: 'นิเคอิ บ่าย', close: '12:50', result: '13:30', flag: 'japan' },
-      { id: 'item-17', no: 17, col: 'L', name: 'นิเคอิบ่าย VIP', close: '13:15', result: '13:25', flag: 'japan' },
-      { id: 'item-18', no: 18, col: 'L', name: 'ลาว HD', close: '13:35', result: '13:45', flag: 'laos' },
-      { id: 'item-19', no: 19, col: 'L', name: 'จีน บ่าย', close: '13:40', result: '14:00', flag: 'china' },
-      { id: 'item-20', no: 20, col: 'L', name: 'ฮานอย TV', close: '14:05', result: '14:30', flag: 'vietnam' },
-      { id: 'item-21', no: 21, col: 'L', name: 'จีนบ่าย VIP', close: '14:15', result: '14:25', flag: 'china' },
-      { id: 'item-22', no: 22, col: 'L', name: 'ฮั่งเส็ง บ่าย', close: '14:50', result: '15:10', flag: 'hongkong' },
-      { id: 'item-23', no: 23, col: 'L', name: 'ฮั่งเส็งบ่าย VIP', close: '15:15', result: '15:25', flag: 'hongkong' },
-      { id: 'item-24', no: 24, col: 'L', name: 'ลาว สตาร์', close: '15:35', result: '15:45', flag: 'laos' },
-      { id: 'item-25', no: 25, col: 'L', name: 'สิงคโปร์', close: '15:50', result: '16:25', flag: 'singapore' },
-      { id: 'item-26', no: 26, col: 'L', name: 'ไทยเย็น', close: '15:55', result: '16:40', flag: 'thailand' },
-      { id: 'item-27', no: 27, col: 'L', name: 'ฮานอย กาชาต', close: '16:05', result: '16:30', flag: 'vietnam' },
-      { id: 'item-28', no: 28, col: 'L', name: 'อินเดีย', close: '16:45', result: '17:05', flag: 'india' },
-      { id: 'item-29', no: 29, col: 'L', name: 'สิงคโปร์ VIP', close: '16:55', result: '17:05', flag: 'singapore' },
-
-      { id: 'item-30', no: 30, col: 'R', name: 'อียิปต์ (อา-พฤ)', close: '17:05', result: '20:00', flag: 'egypt' },
-      { id: 'item-31', no: 31, col: 'R', name: 'ฮานอย สามัคคี', close: '17:05', result: '17:30', flag: 'vietnam' },
-      { id: 'item-32', no: 32, col: 'R', name: 'ฮานอย พิเศษ', close: '17:05', result: '17:30', flag: 'vietnam' },
-      { id: 'item-33', no: 33, col: 'R', name: 'อินเดีย VIP', close: '17:30', result: '17:45', flag: 'india' },
-      { id: 'item-34', no: 34, col: 'R', name: 'มาเลเซีย (พ.ส.อา)', close: '18:05', result: '18:30', flag: 'malaysia' },
-      { id: 'item-35', no: 35, col: 'R', name: 'ฮานอย ปกติ', close: '18:05', result: '18:30', flag: 'vietnam' },
-      { id: 'item-36', no: 36, col: 'R', name: 'ฮานอย พัฒนา', close: '19:05', result: '19:30', flag: 'vietnam' },
-      { id: 'item-37', no: 37, col: 'R', name: 'ฮานอย VIP', close: '19:05', result: '19:30', flag: 'vietnam' },
-      { id: 'item-38', no: 38, col: 'R', name: 'ลาวพัฒนา (จ.พ.ศ)', close: '20:15', result: '20:30', flag: 'laos' },
-      { id: 'item-39', no: 39, col: 'R', name: 'ลาวสามัคคี', close: '20:15', result: '20:30', flag: 'laos' },
-      { id: 'item-40', no: 40, col: 'R', name: 'ลาวอาเซียน', close: '20:50', result: '21:00', flag: 'laos' },
-      { id: 'item-41', no: 41, col: 'R', name: 'ลาว VIP', close: '21:15', result: '21:30', flag: 'laos' },
-      { id: 'item-42', no: 42, col: 'R', name: 'ลาวสามัคคี VIP', close: '21:20', result: '21:30', flag: 'laos' },
-      { id: 'item-43', no: 43, col: 'R', name: 'ลาวสตาร์ VIP', close: '21:40', result: '22:00', flag: 'laos' },
-      { id: 'item-44', no: 44, col: 'R', name: 'อังกฤษ VIP', close: '21:40', result: '21:50', flag: 'uk' },
-      { id: 'item-45', no: 45, col: 'R', name: 'อังกฤษ', close: '22:10', result: '22:35', flag: 'uk' },
-      { id: 'item-46', no: 46, col: 'R', name: 'เยอรมัน', close: '22:10', result: '22:50', flag: 'germany' },
-      { id: 'item-47', no: 47, col: 'R', name: 'รัสเซีย', close: '22:25', result: '22:50', flag: 'russia' },
-      { id: 'item-48', no: 48, col: 'R', name: 'เยอรมัน VIP', close: '22:40', result: '22:50', flag: 'germany' },
-      { id: 'item-49', no: 49, col: 'R', name: 'รัสเซีย VIP', close: '23:40', result: '23:50', flag: 'russia' },
-      { id: 'item-50', no: 50, col: 'R', name: 'ฮานอย EXTRA', close: '22:05', result: '22:30', flag: 'vietnam' },
-      { id: 'item-51', no: 51, col: 'R', name: 'ลาว กาชาด', close: '23:20', result: '23:30', flag: 'laos' },
-      { id: 'item-52', no: 52, col: 'R', name: 'ดาวโจนส์ VIP', close: '00:05', result: '00:30', flag: 'usa' },
-      { id: 'item-53', no: 53, col: 'R', name: 'ดาวโจนส์ สตาร์', close: '00:55', result: '01:30', flag: 'usa' },
-      { id: 'item-54', no: 54, col: 'R', name: 'ดาวโจนส์', close: '01:00', result: '04:05', flag: 'usa' },
-      { id: 'item-55', no: 55, col: 'R', name: 'ลาวประตูชัย', close: '01:00', result: '05:45', flag: 'laos' },
-      { id: 'item-56', no: 56, col: 'R', name: 'ลาวสันติภาพ', close: '01:00', result: '06:45', flag: 'laos' },
-      { id: 'item-57', no: 57, col: 'R', name: 'ประชาชนลาว', close: '01:00', result: '07:45', flag: 'laos' }
+    // วันจันทร์-ศุกร์ (29 รายการ ตามลำดับที่กำหนด — รวม +VIP ในตัว ไม่แยกซ้ำรอบปกติ)
+    const SCHEDULE_WEEKDAY = [
+      { id: 'wd-01', no: 1, name: 'ลาวExtra', close: '08:20', result: '08:30', flag: 'laos' },
+      { id: 'wd-02', no: 2, name: 'นิเช้า+VIP', close: '09:10', result: '09:20', flag: 'japan' },
+      { id: 'wd-03', no: 3, name: 'จีนเช้า+VIP', close: '10:05', result: '10:20', flag: 'china' },
+      { id: 'wd-04', no: 4, name: 'ลาวTV', close: '10:20', result: '10:30', flag: 'laos' },
+      { id: 'wd-05', no: 5, name: 'ฮั่งเส็งเช้า+VIP', close: '10:40', result: '10:50', flag: 'hongkong' },
+      { id: 'wd-06', no: 6, name: 'นอยHD', close: '11:05', result: '11:30', flag: 'vietnam' },
+      { id: 'wd-07', no: 7, name: 'ไต้หวัน+VIP', close: '11:45', result: '12:05', flag: 'taiwan' },
+      { id: 'wd-08', no: 8, name: 'นอยสตาร์', close: '12:05', result: '12:30', flag: 'vietnam' },
+      { id: 'wd-09', no: 9, name: 'เกาหลี+VIP', close: '12:30', result: '12:40', flag: 'korea' },
+      { id: 'wd-10', no: 10, name: 'นิบ่าย+VIP', close: '13:05', result: '13:20', flag: 'japan' },
+      { id: 'wd-11', no: 11, name: 'ลาวHD', close: '13:35', result: '13:45', flag: 'laos' },
+      { id: 'wd-12', no: 12, name: 'จีนบ่าย+VIP', close: '13:55', result: '14:10', flag: 'china' },
+      { id: 'wd-13', no: 13, name: 'นอยTV', close: '14:05', result: '14:30', flag: 'vietnam' },
+      { id: 'wd-14', no: 14, name: 'ฮั่งเส็งบ่าย+VIP', close: '15:00', result: '15:15', flag: 'hongkong' },
+      { id: 'wd-15', no: 15, name: 'ลาวสตาร์', close: '15:35', result: '15:45', flag: 'laos' },
+      { id: 'wd-16', no: 16, name: 'นอยกาชาด', close: '16:05', result: '16:30', flag: 'vietnam' },
+      { id: 'wd-17', no: 17, name: 'นอยพิเศษ', close: '17:05', result: '17:30', flag: 'vietnam' },
+      { id: 'wd-18', no: 18, name: 'นอยปกติ', close: '18:05', result: '18:30', flag: 'vietnam' },
+      { id: 'wd-19', no: 19, name: 'นอยVIP', close: '19:05', result: '19:30', flag: 'vietnam' },
+      { id: 'wd-20', no: 20, name: 'ลาวสามัคคี', close: '20:15', result: '20:30', flag: 'laos' },
+      { id: 'wd-21', no: 21, name: 'ลาวพัฒนา', close: '20:15', result: '20:30', flag: 'laos' },
+      { id: 'wd-22', no: 22, name: 'ลาวVIP', close: '21:15', result: '21:30', flag: 'laos' },
+      { id: 'wd-23', no: 23, name: 'ลาวสามัคคีVIP', close: '21:20', result: '21:30', flag: 'laos' },
+      { id: 'wd-24', no: 24, name: 'ลาวสตาร์VIP', close: '21:40', result: '22:00', flag: 'laos' },
+      { id: 'wd-25', no: 25, name: 'นอยExtra', close: '22:05', result: '22:30', flag: 'vietnam' },
+      { id: 'wd-26', no: 26, name: 'ลาวกาชาด', close: '23:20', result: '23:30', flag: 'laos' },
+      { id: 'wd-27', no: 27, name: 'ดาวVIP', close: '00:05', result: '00:30', flag: 'usa' },
+      { id: 'wd-28', no: 28, name: 'ดาวโจนส์STAR', close: '00:55', result: '01:30', flag: 'usa' },
+      { id: 'wd-29', no: 29, name: 'ดาวโจนส์', close: '01:00', result: '04:05', flag: 'usa' }
     ];
 
-    /**
-     * Formats current Asia/Bangkok date as DD/MM/YY (Buddhist Era 2-digit) or DD/MM/YYYY (AD).
-     */
+    // วันเสาร์-อาทิตย์ (28 รายการ ตามลำดับที่กำหนด)
+    const SCHEDULE_WEEKEND = [
+      { id: 'we-01', no: 1, name: 'ลาวExtra', close: '08:20', result: '08:30', flag: 'laos' },
+      { id: 'we-02', no: 2, name: 'นิเช้าVIP', close: '08:55', result: '09:05', flag: 'japan' },
+      { id: 'we-03', no: 3, name: 'จีนเช้าVIP', close: '09:55', result: '10:05', flag: 'china' },
+      { id: 'we-04', no: 4, name: 'ลาวTV', close: '10:20', result: '10:30', flag: 'laos' },
+      { id: 'we-05', no: 5, name: 'ฮั่งเส็งเช้าVIP', close: '10:25', result: '10:35', flag: 'hongkong' },
+      { id: 'we-06', no: 6, name: 'นอยHD', close: '11:05', result: '11:30', flag: 'vietnam' },
+      { id: 'we-07', no: 7, name: 'ไต้หวันVIP', close: '11:25', result: '11:35', flag: 'taiwan' },
+      { id: 'we-08', no: 8, name: 'นอยสตาร์', close: '12:05', result: '12:30', flag: 'vietnam' },
+      { id: 'we-09', no: 9, name: 'เกาหลีVIP', close: '12:25', result: '12:35', flag: 'korea' },
+      { id: 'we-10', no: 10, name: 'นิบ่ายVIP', close: '13:15', result: '13:25', flag: 'japan' },
+      { id: 'we-11', no: 11, name: 'ลาวHD', close: '13:35', result: '13:45', flag: 'laos' },
+      { id: 'we-12', no: 12, name: 'นอยTV', close: '14:05', result: '14:30', flag: 'vietnam' },
+      { id: 'we-13', no: 13, name: 'จีนบ่ายVIP', close: '14:15', result: '14:25', flag: 'china' },
+      { id: 'we-14', no: 14, name: 'ฮั่งเส็งบ่ายVIP', close: '15:15', result: '15:25', flag: 'hongkong' },
+      { id: 'we-15', no: 15, name: 'ลาวสตาร์', close: '15:35', result: '15:45', flag: 'laos' },
+      { id: 'we-16', no: 16, name: 'นอยกาชาด', close: '16:05', result: '16:30', flag: 'vietnam' },
+      { id: 'we-17', no: 17, name: 'นอยพิเศษ', close: '17:05', result: '17:30', flag: 'vietnam' },
+      { id: 'we-18', no: 18, name: 'นอยปกติ', close: '18:05', result: '18:30', flag: 'vietnam' },
+      { id: 'we-19', no: 19, name: 'นอยVIP', close: '19:05', result: '19:30', flag: 'vietnam' },
+      { id: 'we-20', no: 20, name: 'ลาวสามัคคี', close: '20:15', result: '20:30', flag: 'laos' },
+      { id: 'we-21', no: 21, name: 'ลาวอาเซียน', close: '20:50', result: '21:00', flag: 'laos' },
+      { id: 'we-22', no: 22, name: 'ลาวVIP', close: '21:15', result: '21:30', flag: 'laos' },
+      { id: 'we-23', no: 23, name: 'ลาวสามัคคีVIP', close: '21:20', result: '21:30', flag: 'laos' },
+      { id: 'we-24', no: 24, name: 'ลาวสตาร์VIP', close: '21:40', result: '22:00', flag: 'laos' },
+      { id: 'we-25', no: 25, name: 'นอยExtra', close: '22:05', result: '22:30', flag: 'vietnam' },
+      { id: 'we-26', no: 26, name: 'ลาวกาชาด', close: '23:20', result: '23:30', flag: 'laos' },
+      { id: 'we-27', no: 27, name: 'ดาวVIP', close: '00:05', result: '00:30', flag: 'usa' },
+      { id: 'we-28', no: 28, name: 'ดาวโจนส์STAR', close: '00:55', result: '01:30', flag: 'usa' }
+    ];
+
+    const ALL_SCHEDULES = [...SCHEDULE_WEEKDAY, ...SCHEDULE_WEEKEND];
+
+    function detectDefaultDayType() {
+      try {
+        const dayName = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Bangkok',
+          weekday: 'short'
+        }).format(new Date());
+        if (dayName === 'Sat' || dayName === 'Sun') return 'weekend';
+      } catch (_err) {}
+      return 'weekday';
+    }
+
+    function getActiveScheduleList() {
+      return state.dayType === 'weekend' ? SCHEDULE_WEEKEND : SCHEDULE_WEEKDAY;
+    }
+
     function getFormattedLiveDate(format = 'BE2') {
       try {
         const now = new Date();
@@ -917,11 +998,10 @@
         const beYear2 = String((adYear + 543) % 100).padStart(2, '0');
         return `${day}/${month}/${beYear2}`;
       } catch (_err) {
-        return '28/11/69';
+        return '30/11/69';
       }
     }
 
-    // Deterministic PRNG (Mulberry32) for repeatable initial card values
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -1068,8 +1148,8 @@
 
     function createInitialCardsMap(dateStr) {
       const map = {};
-      SCHEDULE_57.forEach((sched, idx) => {
-        const rng = mulberry32(20261128 + (idx + 1) * 7919);
+      ALL_SCHEDULES.forEach((sched, idx) => {
+        const rng = mulberry32(20261130 + (idx + 1) * 7919);
         const nums = generateNumberSet('linked', null, rng);
         map[sched.id] = {
           customName: sched.name,
@@ -1083,11 +1163,13 @@
     }
 
     const initialDateStr = getFormattedLiveDate('BE2');
+    const initialDayType = detectDefaultDayType();
 
     const state = {
-      activeItemId: 'item-35',
-      previewZoom: 'fit', // 'fit' | '100'
-      randomMode: 'linked', // 'linked' | 'same-tail'
+      dayType: initialDayType,
+      activeItemId: initialDayType === 'weekend' ? 'we-01' : 'wd-01',
+      previewZoom: 'fit',
+      randomMode: 'linked',
       keepRunning: false,
       bgTheme: 'chinese-red',
       customBgUrl: '',
@@ -1107,12 +1189,13 @@
       cardsById: createInitialCardsMap(initialDateStr)
     };
 
-    // Tracks the active modal image state so Copy/Save/Share buttons in modal work seamlessly on mobile
     let currentModalState = {
       dataUrl: '',
       title: 'lottery-card',
       filename: 'lottery-card.png'
     };
+
+    let batchGeneratedFiles = [];
 
     function isMobileOrTouchDevice() {
       return (
@@ -1154,7 +1237,6 @@
       if (!navigator.clipboard || typeof ClipboardItem === 'undefined' || !navigator.clipboard.write) {
         throw new Error('Clipboard API unsupported');
       }
-      // Passing a Promise<Blob> directly inside ClipboardItem satisfies iOS Safari user-activation rules
       const item = new ClipboardItem({
         'image/png': Promise.resolve(blobPromiseOrBlob)
       });
@@ -1164,7 +1246,7 @@
     function getCardDisplayTitle(sched, cardData) {
       const base = String(cardData?.customName || sched.name).trim() || sched.name;
       if (cardData?.isVip) {
-        if (/\+VIP$/i.test(base)) return base;
+        if (/\+VIP$/i.test(base) || /\sVIP$/i.test(base)) return base;
         return `${base} +VIP`;
       }
       return base;
@@ -1301,9 +1383,7 @@
           };
           qrImg.src = parsed.customQrUrl;
         }
-      } catch (_err) {
-        // Ignore storage read errors
-      }
+      } catch (_err) {}
     }
 
     function clearSavedBackgroundAndQrFromStorage() {
@@ -1320,13 +1400,14 @@
     }
 
     function getScheduleById(id) {
-      return SCHEDULE_57.find((s) => s.id === id) || SCHEDULE_57[0];
+      const list = getActiveScheduleList();
+      return list.find((s) => s.id === id) || ALL_SCHEDULES.find((s) => s.id === id) || list[0];
     }
 
-    function ensureAll57NumbersInitialized() {
+    function ensureAllNumbersInitialized() {
       const fallbackDate = state.dateStr || getFormattedLiveDate(state.dateFormat);
-      SCHEDULE_57.forEach((sched, idx) => {
-        const rng = mulberry32(20261128 + (idx + 1) * 7919);
+      ALL_SCHEDULES.forEach((sched, idx) => {
+        const rng = mulberry32(20261130 + (idx + 1) * 7919);
         const fallbackSet = generateNumberSet('linked', null, rng);
 
         if (!state.cardsById[sched.id]) {
@@ -1382,7 +1463,7 @@
         info: 'bg-white text-slate-900 border-slate-300'
       };
 
-      el.className = `fixed bottom-20 md:bottom-5 right-4 left-4 md:left-auto md:right-5 z-50 md:max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 ${palette[type] || palette.info}`;
+      el.className = `fixed bottom-20 md:bottom-5 right-4 left-4 md:left-auto md:right-5 z-50 hidden md:max-w-sm rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl border transition-all duration-200 ${palette[type] || palette.info}`;
       el.textContent = message;
       el.classList.remove('hidden');
 
@@ -1440,11 +1521,11 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.fill();
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3;
       ctx.strokeStyle = '#111827';
       ctx.stroke();
 
-      const innerR = radius - 4;
+      const innerR = radius - 3;
       ctx.beginPath();
       ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
       ctx.clip();
@@ -1733,7 +1814,6 @@
       ctx.fillStyle = centerGlow;
       ctx.fillRect(0, 0, 600, 600);
 
-      // Subtle top-right emblem
       ctx.font = `700 72px ${PRIDI_FONT_STACK}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1742,6 +1822,7 @@
       ctx.restore();
     }
 
+    // วาดตัวหนังสือ: ไม่มีเงา (No shadow) และขอบสีดำบางลงเพื่อความคมชัด
     function drawOutlinedText(ctx, text, x, y, opts = {}) {
       const safeStr = text !== undefined && text !== null ? String(text) : '';
       if (!safeStr) return;
@@ -1750,12 +1831,9 @@
         fontSize = 36,
         fill = '#ffd000',
         stroke = '#09090b',
-        strokeWidth = 6,
+        strokeWidth = 4.5,
         align = 'center',
         baseline = 'middle',
-        shadowColor = 'rgba(0,0,0,0.65)',
-        shadowBlur = 8,
-        shadowOffsetY = 4,
         outerWhiteStroke = 0
       } = opts;
 
@@ -1765,13 +1843,10 @@
       ctx.textBaseline = baseline;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-
-      if (shadowBlur > 0) {
-        ctx.shadowColor = shadowColor;
-        ctx.shadowBlur = shadowBlur;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = shadowOffsetY;
-      }
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
 
       if (outerWhiteStroke > 0) {
         ctx.strokeStyle = '#ffffff';
@@ -1785,7 +1860,6 @@
         ctx.strokeText(safeStr, x, y);
       }
 
-      ctx.shadowColor = 'transparent';
       ctx.fillStyle = fill;
       ctx.fillText(safeStr, x, y);
       ctx.restore();
@@ -1828,20 +1902,16 @@
         fontSize: 16,
         fill: '#fde047',
         stroke: '#2b0606',
-        strokeWidth: 4,
-        align: 'center',
-        shadowBlur: 4,
-        shadowOffsetY: 2
+        strokeWidth: 3,
+        align: 'center'
       });
 
       drawOutlinedText(ctx, state.brandName || 'บ้านหวย พันล้าน', 94, 496, {
         fontSize: 23,
         fill: '#facc15',
         stroke: '#2b0606',
-        strokeWidth: 5,
-        align: 'center',
-        shadowBlur: 5,
-        shadowOffsetY: 2
+        strokeWidth: 3.5,
+        align: 'center'
       });
 
       const qx = 166;
@@ -1851,7 +1921,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(qx, qy, qs, qs);
       ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(qx, qy, qs, qs);
 
       if (state.customQrImage && state.customQrImage.complete && state.customQrImage.naturalWidth > 0) {
@@ -1909,27 +1979,23 @@
         fontSize: 17,
         fill: '#fde047',
         stroke: '#180505',
-        strokeWidth: 4,
-        align: 'center',
-        shadowBlur: 4,
-        shadowOffsetY: 2
+        strokeWidth: 3,
+        align: 'center'
       });
 
       drawOutlinedText(ctx, state.tagline || 'รับฝากแทงหวยทุกชนิด', 96, 582, {
         fontSize: 14,
         fill: '#fde047',
         stroke: '#180505',
-        strokeWidth: 4,
-        align: 'center',
-        shadowBlur: 3,
-        shadowOffsetY: 2
+        strokeWidth: 3,
+        align: 'center'
       });
 
       ctx.restore();
     }
 
     function renderCard(id, targetCanvas = null) {
-      ensureAll57NumbersInitialized();
+      ensureAllNumbersInitialized();
       const sched = getScheduleById(id);
       const cardData = state.cardsById[sched.id];
       const canvas = targetCanvas || document.getElementById(`card-canvas-${sched.id}`);
@@ -1973,10 +2039,8 @@
           fontSize: titleFontSize,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 9,
-          align: 'left',
-          shadowBlur: 8,
-          shadowOffsetY: 4
+          strokeWidth: 6,
+          align: 'left'
         });
 
         const trios = [cardData.trio1, cardData.trio2, cardData.trio3];
@@ -1987,10 +2051,8 @@
             fontSize: 64,
             fill: theme.goldText,
             stroke: '#09090b',
-            strokeWidth: 11,
-            align: 'center',
-            shadowBlur: 10,
-            shadowOffsetY: 5
+            strokeWidth: 7,
+            align: 'center'
           });
         });
 
@@ -2002,11 +2064,8 @@
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 14,
-          align: 'center',
-          shadowColor: 'rgba(0,0,0,0.6)',
-          shadowBlur: 10,
-          shadowOffsetY: 5
+          strokeWidth: 9,
+          align: 'center'
         });
 
         cardData.topPairs.slice(0, 3).forEach((num, idx) => {
@@ -2014,10 +2073,8 @@
             fontSize: 58,
             fill: theme.goldText,
             stroke: '#09090b',
-            strokeWidth: 10,
-            align: 'center',
-            shadowBlur: 10,
-            shadowOffsetY: 5
+            strokeWidth: 6.5,
+            align: 'center'
           });
         });
 
@@ -2025,11 +2082,8 @@
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 14,
-          align: 'center',
-          shadowColor: 'rgba(0,0,0,0.6)',
-          shadowBlur: 10,
-          shadowOffsetY: 5
+          strokeWidth: 9,
+          align: 'center'
         });
 
         cardData.botPairs.slice(0, 3).forEach((num, idx) => {
@@ -2037,10 +2091,8 @@
             fontSize: 58,
             fill: theme.goldText,
             stroke: '#09090b',
-            strokeWidth: 10,
-            align: 'center',
-            shadowBlur: 10,
-            shadowOffsetY: 5
+            strokeWidth: 6.5,
+            align: 'center'
           });
         });
 
@@ -2048,53 +2100,41 @@
           fontSize: 38,
           fill: '#FF3B1F',
           stroke: '#09090b',
-          strokeWidth: 8,
-          outerWhiteStroke: 11,
-          align: 'center',
-          shadowBlur: 8,
-          shadowOffsetY: 4
+          strokeWidth: 5.5,
+          outerWhiteStroke: 8,
+          align: 'center'
         });
 
         drawOutlinedText(ctx, cardData.caution1, 434, 434, {
           fontSize: 54,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 10,
-          align: 'center',
-          shadowColor: 'rgba(0,0,0,0.6)',
-          shadowBlur: 9,
-          shadowOffsetY: 4
+          strokeWidth: 6.5,
+          align: 'center'
         });
 
         drawOutlinedText(ctx, cardData.caution2, 532, 434, {
           fontSize: 54,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 10,
-          align: 'center',
-          shadowColor: 'rgba(0,0,0,0.6)',
-          shadowBlur: 9,
-          shadowOffsetY: 4
+          strokeWidth: 6.5,
+          align: 'center'
         });
 
         drawOutlinedText(ctx, 'วิน', 332, 508, {
           fontSize: 44,
           fill: theme.goldText,
           stroke: '#09090b',
-          strokeWidth: 9,
-          align: 'center',
-          shadowBlur: 8,
-          shadowOffsetY: 4
+          strokeWidth: 6,
+          align: 'center'
         });
 
         drawOutlinedText(ctx, cardData.win6, 482, 508, {
           fontSize: 46,
           fill: theme.goldText,
           stroke: '#09090b',
-          strokeWidth: 9,
-          align: 'center',
-          shadowBlur: 8,
-          shadowOffsetY: 4
+          strokeWidth: 6,
+          align: 'center'
         });
 
         if (!state.customBgUrl && !state.hideBuiltInBranding) {
@@ -2106,10 +2146,8 @@
           fontSize: 28,
           fill: theme.goldText,
           stroke: '#09090b',
-          strokeWidth: 6,
-          align: 'center',
-          shadowBlur: 6,
-          shadowOffsetY: 3
+          strokeWidth: 4,
+          align: 'center'
         });
       } catch (_renderErr) {
         drawDefaultBackground(ctx, 'chinese-red');
@@ -2118,80 +2156,80 @@
           fontSize: 42,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 8,
+          strokeWidth: 6,
           align: 'left'
         });
         drawOutlinedText(ctx, `${cardData.trio1}  ${cardData.trio2}  ${cardData.trio3}`, 300, 166, {
           fontSize: 64,
           fill: '#ffd426',
           stroke: '#09090b',
-          strokeWidth: 11
+          strokeWidth: 7
         });
         drawOutlinedText(ctx, cardData.runTop, 118, 266, {
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 14
+          strokeWidth: 9
         });
         cardData.topPairs.slice(0, 3).forEach((num, idx) => {
           drawOutlinedText(ctx, num, 258 + idx * 104, 266, {
             fontSize: 58,
             fill: '#ffd426',
             stroke: '#09090b',
-            strokeWidth: 10
+            strokeWidth: 6.5
           });
         });
         drawOutlinedText(ctx, cardData.runBottom, 118, 372, {
           fontSize: 106,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 14
+          strokeWidth: 9
         });
         cardData.botPairs.slice(0, 3).forEach((num, idx) => {
           drawOutlinedText(ctx, num, 258 + idx * 104, 372, {
             fontSize: 58,
             fill: '#ffd426',
             stroke: '#09090b',
-            strokeWidth: 10
+            strokeWidth: 6.5
           });
         });
         drawOutlinedText(ctx, 'ระวัง', 342, 434, {
           fontSize: 38,
           fill: '#FF3B1F',
           stroke: '#09090b',
-          strokeWidth: 8,
-          outerWhiteStroke: 11
+          strokeWidth: 5.5,
+          outerWhiteStroke: 8
         });
         drawOutlinedText(ctx, cardData.caution1, 434, 434, {
           fontSize: 54,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 10
+          strokeWidth: 6.5
         });
         drawOutlinedText(ctx, cardData.caution2, 532, 434, {
           fontSize: 54,
           fill: '#ffffff',
           stroke: '#09090b',
-          strokeWidth: 10
+          strokeWidth: 6.5
         });
         drawOutlinedText(ctx, 'วิน', 332, 508, {
           fontSize: 44,
           fill: '#ffd426',
           stroke: '#09090b',
-          strokeWidth: 9
+          strokeWidth: 6
         });
         drawOutlinedText(ctx, cardData.win6, 482, 508, {
           fontSize: 46,
           fill: '#ffd426',
           stroke: '#09090b',
-          strokeWidth: 9
+          strokeWidth: 6
         });
         drawBottomLeftBrandAndQr(ctx);
         drawOutlinedText(ctx, cardData.dateStr || state.dateStr, 514, 574, {
           fontSize: 28,
           fill: '#ffd426',
           stroke: '#09090b',
-          strokeWidth: 6
+          strokeWidth: 4
         });
       }
     }
@@ -2218,9 +2256,7 @@
         }
         showToast(`คัดลอกรูป "${labelTitle}" ลงคลิปบอร์ดแล้ว`, 'success');
         return;
-      } catch (_err) {
-        // Mobile Safari / in-app browser fallback modal
-      }
+      } catch (_err) {}
 
       openImageModal(
         dataUrl,
@@ -2231,7 +2267,6 @@
     }
 
     async function shareOrDownloadPng(blob, dataUrl, safeFilename, titleLabel) {
-      // On mobile/tablet, prefer Web Share API with image File so users get native "Save Image" / LINE share sheet
       if (isMobileOrTouchDevice() && navigator.share && typeof File !== 'undefined') {
         try {
           const imageFile = new File([blob], safeFilename, { type: 'image/png' });
@@ -2246,11 +2281,9 @@
           if (shareErr && shareErr.name === 'AbortError') {
             return 'cancelled';
           }
-          // Fall through to standard anchor download / modal fallback
         }
       }
 
-      // Standard <a download> using Blob URL (more reliable than huge data URLs on mobile browsers)
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
@@ -2261,7 +2294,6 @@
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
 
-      // On iOS Safari where <a download> may open in-tab without saving to Photos, also show modal helper
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIOS) {
@@ -2308,8 +2340,117 @@
       }
     }
 
+    async function handleSaveAllCardsInCurrentDay() {
+      const list = getActiveScheduleList();
+      const dayLabel = state.dayType === 'weekend' ? 'เสาร์-อาทิตย์' : 'จันทร์-ศุกร์';
+      showToast(`กำลังเตรียมรูปภาพทั้งหมด (${list.length} ใบ)...`, 'info');
+
+      const generated = [];
+      const tempCanvas = document.createElement('canvas');
+
+      for (let i = 0; i < list.length; i++) {
+        const sched = list[i];
+        const data = state.cardsById[sched.id];
+        const title = getCardDisplayTitle(sched, data);
+        renderCard(sched.id, tempCanvas);
+        const dataUrl = tempCanvas.toDataURL('image/png');
+        const blob = await canvasToPngBlob(tempCanvas);
+        const safeName = `${String(sched.no).padStart(2, '0')}-${title}`.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_');
+        const filename = `${safeName}.png`;
+        generated.push({
+          no: sched.no,
+          title,
+          filename,
+          dataUrl,
+          blob
+        });
+      }
+
+      batchGeneratedFiles = generated;
+
+      if (isMobileOrTouchDevice() && navigator.share && typeof File !== 'undefined') {
+        try {
+          const filesArray = generated.map(
+            (item) => new File([item.blob], item.filename, { type: 'image/png' })
+          );
+          if (!navigator.canShare || navigator.canShare({ files: filesArray })) {
+            await navigator.share({
+              files: filesArray,
+              title: `ใบแนวทาง${dayLabel} (${generated.length} รูป)`
+            });
+            showToast(`ส่งรูปทั้งหมด ${generated.length} ใบไปยังเมนูบันทึกรูปในโทรศัพท์แล้ว`, 'success');
+            return;
+          }
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === 'AbortError') {
+            return;
+          }
+        }
+      }
+
+      if (isMobileOrTouchDevice()) {
+        openBatchMobileSaveModal(generated, dayLabel);
+        return;
+      }
+
+      for (let i = 0; i < generated.length; i++) {
+        const item = generated[i];
+        const blobUrl = URL.createObjectURL(item.blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = item.filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      showToast(`บันทึก PNG ชุด${dayLabel} ครบทั้ง ${generated.length} รายการเรียบร้อยแล้ว`, 'success');
+    }
+
+    function openBatchMobileSaveModal(items, dayLabel) {
+      const modal = document.getElementById('batch-save-modal');
+      const titleEl = document.getElementById('batch-modal-title');
+      const gridEl = document.getElementById('batch-gallery-grid');
+      if (!modal || !gridEl) return;
+
+      titleEl.textContent = `บันทึกรูปชุด${dayLabel} (${items.length} รูป)`;
+      gridEl.innerHTML = items
+        .map(
+          (item, idx) => `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 flex flex-col gap-1.5">
+            <div class="text-[11px] font-bold text-slate-800 truncate">#${item.no} ${item.title}</div>
+            <img src="${item.dataUrl}" alt="${item.title}" class="w-full aspect-square object-contain rounded-lg border border-slate-200 bg-red-950" />
+            <a
+              href="${item.dataUrl}"
+              download="${item.filename}"
+              data-batch-idx="${idx}"
+              class="btn-batch-single-save px-2 py-1.5 rounded-lg amber-gold-btn text-[11px] font-bold text-center"
+            >
+              บันทึกรูปนี้
+            </a>
+          </div>
+        `
+        )
+        .join('');
+
+      gridEl.querySelectorAll('.btn-batch-single-save').forEach((btn) => {
+        btn.addEventListener('click', async (ev) => {
+          const idx = parseInt(btn.dataset.batchIdx, 10);
+          const target = batchGeneratedFiles[idx];
+          if (!target) return;
+          if (navigator.share && typeof File !== 'undefined') {
+            ev.preventDefault();
+            await shareOrDownloadPng(target.blob, target.dataUrl, target.filename, target.title);
+          }
+        });
+      });
+
+      modal.classList.remove('hidden');
+    }
+
     function randomizeSingleCard(itemId) {
-      ensureAll57NumbersInitialized();
+      ensureAllNumbersInitialized();
       const current = state.cardsById[itemId];
       const existingRun = state.keepRunning
         ? { runTop: current?.runTop, runBottom: current?.runBottom }
@@ -2322,9 +2463,9 @@
     }
 
     function resetSingleCardNumbers(itemId) {
-      const idx = SCHEDULE_57.findIndex((s) => s.id === itemId);
-      const sched = SCHEDULE_57[idx] || SCHEDULE_57[0];
-      const rng = mulberry32(20261128 + (idx + 1) * 7919);
+      const idx = ALL_SCHEDULES.findIndex((s) => s.id === itemId);
+      const sched = ALL_SCHEDULES[idx] || getActiveScheduleList()[0];
+      const rng = mulberry32(20261130 + (idx + 1) * 7919);
       const initialNums = generateNumberSet('linked', null, rng);
       const current = state.cardsById[sched.id] || {};
       state.cardsById[sched.id] = {
@@ -2336,49 +2477,65 @@
       };
     }
 
-    function randomizeAll57Cards() {
-      SCHEDULE_57.forEach((sched) => {
+    function randomizeAllCardsInCurrentDay() {
+      const list = getActiveScheduleList();
+      list.forEach((sched) => {
         randomizeSingleCard(sched.id);
       });
     }
 
-    function renderChecklist57() {
+    function switchDayType(newDayType) {
+      if (newDayType !== 'weekday' && newDayType !== 'weekend') return;
+      state.dayType = newDayType;
+      const list = getActiveScheduleList();
+      if (!list.some((s) => s.id === state.activeItemId)) {
+        state.activeItemId = list[0].id;
+      }
+      renderAll();
+      const label = newDayType === 'weekend' ? 'วันเสาร์–อาทิตย์' : 'วันจันทร์–ศุกร์';
+      showToast(`สลับเป็นชุด${label} (${list.length} รายการ) แล้ว`, 'info');
+    }
+
+    function renderChecklist() {
       const pillsContainer = document.getElementById('checklist-pills-container');
       if (!pillsContainer) return;
 
+      const list = getActiveScheduleList();
       const rawQ = (state.searchQuery || '').trim().toLowerCase().replace(/^#/, '');
 
-      pillsContainer.innerHTML = SCHEDULE_57.map((s) => {
-        const cData = state.cardsById[s.id];
-        const cName = getCardDisplayTitle(s, cData);
-        const isActive = s.id === state.activeItemId;
-        const isMatched =
-          !rawQ ||
-          String(s.no) === rawQ ||
-          cName.toLowerCase().includes(rawQ) ||
-          s.close.includes(rawQ) ||
-          s.result.includes(rawQ);
+      pillsContainer.innerHTML = list
+        .map((s) => {
+          const cData = state.cardsById[s.id];
+          const cName = getCardDisplayTitle(s, cData);
+          const isActive = s.id === state.activeItemId;
+          const isMatched =
+            !rawQ ||
+            String(s.no) === rawQ ||
+            cName.toLowerCase().includes(rawQ) ||
+            s.close.includes(rawQ) ||
+            s.result.includes(rawQ);
 
-        let cls = 'clean-subcard hover:border-red-400 text-slate-800';
-        if (isActive) {
-          cls = 'primary-red-btn font-bold';
-        } else if (rawQ && isMatched) {
-          cls = 'bg-amber-50 text-amber-950 border-amber-400 ring-2 ring-amber-300/60';
-        } else if (rawQ && !isMatched) {
-          cls = 'bg-slate-100 text-slate-400 border-slate-200 opacity-55';
-        }
+          let cls = 'clean-subcard hover:border-red-400 text-slate-800';
+          if (isActive) {
+            cls = 'primary-red-btn font-bold';
+          } else if (rawQ && isMatched) {
+            cls = 'bg-amber-50 text-amber-950 border-amber-400 ring-2 ring-amber-300/60';
+          } else if (rawQ && !isMatched) {
+            cls = 'bg-slate-100 text-slate-400 border-slate-200 opacity-55';
+          }
 
-        return `
-          <button
-            type="button"
-            data-jump-id="${s.id}"
-            class="btn-jump-item px-2.5 py-1 rounded-xl border text-xs font-bold transition cursor-pointer ${cls}"
-            title="#${s.no} ${cName} (ปิดรับ ${s.close} | ออกผล ${s.result})"
-          >
-            #${s.no} ${cName}
-          </button>
-        `;
-      }).join('');
+          return `
+            <button
+              type="button"
+              data-jump-id="${s.id}"
+              class="btn-jump-item px-2.5 py-1 rounded-xl border text-xs font-bold transition cursor-pointer ${cls}"
+              title="#${s.no} ${cName} (ปิดรับ ${s.close} | ออกผล ${s.result})"
+            >
+              #${s.no} ${cName}
+            </button>
+          `;
+        })
+        .join('');
 
       pillsContainer.querySelectorAll('.btn-jump-item').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2391,6 +2548,55 @@
           }
         });
       });
+    }
+
+    function updateDaySwitcherUI() {
+      const isWeekend = state.dayType === 'weekend';
+      const activeCls = 'px-3 py-1.5 rounded-lg primary-red-btn text-xs sm:text-sm font-bold transition cursor-pointer';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-bold transition cursor-pointer';
+
+      const btnWd = document.getElementById('btn-day-weekday');
+      const btnWe = document.getElementById('btn-day-weekend');
+      if (btnWd && btnWe) {
+        btnWd.textContent = `จันทร์–ศุกร์ (${SCHEDULE_WEEKDAY.length})`;
+        btnWe.textContent = `เสาร์–อาทิตย์ (${SCHEDULE_WEEKEND.length})`;
+        btnWd.className = !isWeekend ? activeCls : inactiveCls;
+        btnWe.className = isWeekend ? activeCls : inactiveCls;
+      }
+
+      const btnChkWd = document.getElementById('btn-checklist-weekday');
+      const btnChkWe = document.getElementById('btn-checklist-weekend');
+      if (btnChkWd && btnChkWe) {
+        btnChkWd.className = !isWeekend
+          ? 'px-3 py-1.5 rounded-xl primary-red-btn text-xs font-bold cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer';
+        btnChkWe.className = isWeekend
+          ? 'px-3 py-1.5 rounded-xl primary-red-btn text-xs font-bold cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer';
+      }
+
+      const list = getActiveScheduleList();
+      const dayLabel = isWeekend ? 'วันเสาร์–อาทิตย์' : 'วันจันทร์–ศุกร์';
+
+      const featuredPill = document.getElementById('featured-day-pill');
+      if (featuredPill) {
+        featuredPill.textContent = `ชุด${dayLabel} • Canvas 600×600 px`;
+      }
+
+      const checklistHeading = document.getElementById('checklist-heading');
+      if (checklistHeading) {
+        checklistHeading.textContent = `รายการทั้งหมดตามวัน (${dayLabel} ${list.length} รายการ)`;
+      }
+
+      const gridTitle = document.getElementById('grid-section-title');
+      if (gridTitle) {
+        gridTitle.textContent = `ใบแนวทางชุด${dayLabel} (${list.length} รายการ)`;
+      }
+
+      const mobileDayLabel = document.getElementById('mobile-bar-day-label');
+      if (mobileDayLabel) {
+        mobileDayLabel.textContent = `ชุด${dayLabel}`;
+      }
     }
 
     function updateBackgroundPersistenceBadges() {
@@ -2412,7 +2618,7 @@
         topBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold';
         topBadge.textContent = 'จำพื้นหลังส่วนตัวในเครื่องแล้ว';
         panelBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold';
-        panelBadge.textContent = 'จำรูปพื้นหลังในเครื่องแล้ว (เปิดหน้าใหม่ไม่ต้องอัปโหลดซ้ำ)';
+        panelBadge.textContent = 'จำรูปพื้นหลังในเครื่องแล้ว';
       } else if (hasAnyCustomQr) {
         topBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold';
         topBadge.textContent = 'จำ QR Code ส่วนตัวในเครื่องแล้ว';
@@ -2455,10 +2661,16 @@
     }
 
     function renderAll() {
-      ensureAll57NumbersInitialized();
-      renderChecklist57();
+      ensureAllNumbersInitialized();
+      updateDaySwitcherUI();
+      renderChecklist();
       updateBackgroundPersistenceBadges();
       applyPreviewZoomStyles();
+
+      const activeList = getActiveScheduleList();
+      if (!activeList.some((s) => s.id === state.activeItemId)) {
+        state.activeItemId = activeList[0].id;
+      }
 
       const liveDateBadge = document.getElementById('live-date-status');
       if (liveDateBadge) {
@@ -2483,11 +2695,9 @@
       renderCard(activeSched.id, document.getElementById('featured-center-canvas'));
 
       const selectEl = document.getElementById('select-active-item');
-      if (selectEl.options.length !== SCHEDULE_57.length) {
-        selectEl.innerHTML = SCHEDULE_57.map(
-          (s) => `<option value="${s.id}">#${s.no} ${s.name} (${s.close}|${s.result})</option>`
-        ).join('');
-      }
+      selectEl.innerHTML = activeList
+        .map((s) => `<option value="${s.id}">#${s.no} ${s.name} (${s.close}|${s.result})</option>`)
+        .join('');
       selectEl.value = activeSched.id;
 
       document.getElementById('input-item-name').value = activeData.customName || activeSched.name;
@@ -2542,9 +2752,9 @@
       const rawQuery = (state.searchQuery || '').trim();
       const q = rawQuery.toLowerCase().replace(/^#/, '');
       const hasSearchQuery = q.length > 0;
-      document.getElementById('btn-clear-filter-57').classList.toggle('hidden', !hasSearchQuery);
+      document.getElementById('btn-clear-filter-items').classList.toggle('hidden', !hasSearchQuery);
 
-      const filteredList = SCHEDULE_57.filter((s) => {
+      const filteredList = activeList.filter((s) => {
         if (!hasSearchQuery) return true;
         const cData = state.cardsById[s.id];
         const effectiveName = getCardDisplayTitle(s, cData).toLowerCase();
@@ -2557,9 +2767,9 @@
       });
 
       document.getElementById('visible-count-badge').textContent =
-        `แสดง ${filteredList.length} / ${SCHEDULE_57.length} รายการ`;
+        `แสดง ${filteredList.length} / ${activeList.length} รายการ`;
 
-      const container = document.getElementById('cards-57-container');
+      const container = document.getElementById('cards-grid-container');
       container.innerHTML = '';
 
       if (filteredList.length === 0) {
@@ -2701,11 +2911,11 @@
           const saved = savePersistentAssetsToStorage(rawDataUrl, null, img, null);
           renderAll();
           if (saved.ok && saved.compressed) {
-            showToast('จำรูปพื้นหลังลงเครื่องแล้ว (บีบอัดขนาดอัตโนมัติเพื่อให้จำค่าได้ครบ)', 'success');
+            showToast('จำรูปพื้นหลังลงเครื่องแล้ว (บีบอัดขนาดอัตโนมัติ)', 'success');
           } else if (saved.ok) {
             showToast('อัปโหลดและจำรูปพื้นหลังลงเครื่องเรียบร้อยแล้ว', 'success');
           } else {
-            showToast('แสดงรูปพื้นหลังแล้ว (ไฟล์ใหญ่มากจึงจำเฉพาะรอบนี้)', 'info');
+            showToast('แสดงรูปพื้นหลังแล้ว', 'info');
           }
         };
         img.src = rawDataUrl;
@@ -2726,7 +2936,7 @@
           const saved = savePersistentAssetsToStorage(null, rawDataUrl, null, img);
           renderAll();
           if (saved.ok && saved.compressed) {
-            showToast('จำรูป QR Code ลงเครื่องแล้ว (บีบอัดขนาดอัตโนมัติ)', 'success');
+            showToast('จำรูป QR Code ลงเครื่องแล้ว', 'success');
           } else {
             showToast('อัปโหลดและจำรูป QR Code เรียบร้อยแล้ว', 'success');
           }
@@ -2743,7 +2953,11 @@
     }
 
     function bindEvents() {
-      // Zoom toggles for Featured Center Preview
+      document.getElementById('btn-day-weekday').addEventListener('click', () => switchDayType('weekday'));
+      document.getElementById('btn-day-weekend').addEventListener('click', () => switchDayType('weekend'));
+      document.getElementById('btn-checklist-weekday').addEventListener('click', () => switchDayType('weekday'));
+      document.getElementById('btn-checklist-weekend').addEventListener('click', () => switchDayType('weekend'));
+
       document.getElementById('btn-zoom-fit').addEventListener('click', () => {
         state.previewZoom = 'fit';
         applyPreviewZoomStyles();
@@ -2754,7 +2968,6 @@
         applyPreviewZoomStyles();
       });
 
-      // Featured Center Preview buttons
       document.getElementById('btn-featured-copy').addEventListener('click', async (ev) => {
         const sched = getScheduleById(state.activeItemId);
         const name = getCardDisplayTitle(sched, state.cardsById[sched.id]);
@@ -2779,7 +2992,6 @@
         showToast('สุ่มเลขรายการที่เลือกใหม่แล้ว', 'success');
       });
 
-      // Mobile sticky bottom bar buttons
       document.getElementById('btn-mobile-copy').addEventListener('click', async (ev) => {
         const sched = getScheduleById(state.activeItemId);
         const name = getCardDisplayTitle(sched, state.cardsById[sched.id]);
@@ -2804,7 +3016,6 @@
         showToast('สุ่มเลขรายการที่เลือกใหม่แล้ว', 'success');
       });
 
-      // Modal Copy & Mobile Save/Share buttons
       document.getElementById('btn-modal-copy-img').addEventListener('click', async (ev) => {
         if (!currentModalState.dataUrl) return;
         const btn = ev.currentTarget;
@@ -2838,44 +3049,56 @@
         }
       });
 
+      document.getElementById('btn-batch-native-share').addEventListener('click', async () => {
+        if (!batchGeneratedFiles.length) return;
+        if (navigator.share && typeof File !== 'undefined') {
+          try {
+            const filesArray = batchGeneratedFiles.map(
+              (item) => new File([item.blob], item.filename, { type: 'image/png' })
+            );
+            await navigator.share({
+              files: filesArray,
+              title: `ใบแนวทาง (${batchGeneratedFiles.length} รูป)`
+            });
+            showToast('เปิดเมนูบันทึกรูปทั้งหมดแล้ว', 'success');
+            return;
+          } catch (_err) {}
+        }
+        showToast('แตะปุ่ม "บันทึกรูปนี้" หรือแตะค้างที่แต่ละรูปด้านล่างเพื่อบันทึกลงเครื่อง', 'info');
+      });
+
+      document.getElementById('btn-close-batch-modal').addEventListener('click', () => {
+        document.getElementById('batch-save-modal').classList.add('hidden');
+      });
+
+      document.getElementById('batch-save-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'batch-save-modal') {
+          e.currentTarget.classList.add('hidden');
+        }
+      });
+
       document.getElementById('btn-featured-reset-card').addEventListener('click', () => {
         resetSingleCardNumbers(state.activeItemId);
         renderAll();
         showToast('รีเซ็ตเลขใบที่เลือกกลับเป็นค่าเริ่มต้นแล้ว', 'info');
       });
 
-      // Global top actions
-      document.getElementById('btn-top-random-all-57').addEventListener('click', () => {
-        randomizeAll57Cards();
+      document.getElementById('btn-top-random-all').addEventListener('click', () => {
+        randomizeAllCardsInCurrentDay();
+        const count = getActiveScheduleList().length;
         renderAll();
-        showToast('สุ่มเลขใหม่ครบทั้ง 57 รายการแล้ว', 'success');
+        showToast(`สุ่มเลขใหม่ครบทั้ง ${count} รายการแล้ว`, 'success');
       });
 
       document.getElementById('btn-top-clear-saved-bg').addEventListener('click', handleClearSavedBackgroundAction);
       document.getElementById('btn-clear-saved-bg').addEventListener('click', handleClearSavedBackgroundAction);
 
-      document.getElementById('btn-top-save-all-png').addEventListener('click', async () => {
-        showToast('กำลังบันทึก PNG ทั้งหมด 57 รายการ...', 'info');
-        for (let i = 0; i < SCHEDULE_57.length; i++) {
-          const sched = SCHEDULE_57[i];
-          const data = state.cardsById[sched.id];
-          const tempCanvas = document.createElement('canvas');
-          renderCard(sched.id, tempCanvas);
-          const a = document.createElement('a');
-          a.href = tempCanvas.toDataURL('image/png');
-          const safe = `${sched.no}-${getCardDisplayTitle(sched, data)}`.replace(/[^\w\u0E00-\u0E7F+-]+/g, '_');
-          a.download = `${safe}.png`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          await new Promise((r) => setTimeout(r, 80));
-        }
-        showToast('บันทึก PNG ครบทั้ง 57 รายการเรียบร้อยแล้ว', 'success');
-      });
+      document.getElementById('btn-top-save-all-png').addEventListener('click', handleSaveAllCardsInCurrentDay);
 
       document.getElementById('btn-top-reset').addEventListener('click', () => {
         const freshDate = getFormattedLiveDate(state.dateFormat);
-        state.activeItemId = 'item-35';
+        const list = getActiveScheduleList();
+        state.activeItemId = list[0].id;
         state.previewZoom = 'fit';
         state.randomMode = 'linked';
         state.keepRunning = false;
@@ -2893,7 +3116,7 @@
         state.dateStr = freshDate;
         state.manualDateOverride = false;
         state.searchQuery = '';
-        document.getElementById('input-filter-57').value = '';
+        document.getElementById('input-filter-items').value = '';
         try {
           localStorage.removeItem(STORAGE_KEY_PERSIST);
         } catch (_err) {}
@@ -2902,13 +3125,13 @@
         showToast('รีเซ็ตข้อมูลทั้งหมดและวันที่ปัจจุบันเรียบร้อยแล้ว', 'success');
       });
 
-      // Search filter
-      document.getElementById('input-filter-57').addEventListener('input', (e) => {
+      document.getElementById('input-filter-items').addEventListener('input', (e) => {
         state.searchQuery = e.target.value || '';
         const q = state.searchQuery.trim().toLowerCase().replace(/^#/, '');
+        const list = getActiveScheduleList();
         let matchedId = null;
         if (q.length > 0) {
-          const matched = SCHEDULE_57.find((s) => {
+          const matched = list.find((s) => {
             const cName = getCardDisplayTitle(s, state.cardsById[s.id]).toLowerCase();
             return String(s.no) === q || cName.includes(q);
           });
@@ -2926,13 +3149,12 @@
         }
       });
 
-      document.getElementById('btn-clear-filter-57').addEventListener('click', () => {
+      document.getElementById('btn-clear-filter-items').addEventListener('click', () => {
         state.searchQuery = '';
-        document.getElementById('input-filter-57').value = '';
+        document.getElementById('input-filter-items').value = '';
         renderAll();
       });
 
-      // Randomizer modes
       document.getElementById('btn-mode-linked').addEventListener('click', () => {
         state.randomMode = 'linked';
         renderAll();
@@ -2989,7 +3211,7 @@
         if (!state.manualDateOverride) {
           const fresh = getFormattedLiveDate(state.dateFormat);
           state.dateStr = fresh;
-          SCHEDULE_57.forEach((s) => {
+          ALL_SCHEDULES.forEach((s) => {
             if (state.cardsById[s.id]) state.cardsById[s.id].dateStr = fresh;
           });
         }
@@ -3008,22 +3230,22 @@
         state.manualDateOverride = false;
         const fresh = getFormattedLiveDate(state.dateFormat);
         state.dateStr = fresh;
-        SCHEDULE_57.forEach((s) => {
+        ALL_SCHEDULES.forEach((s) => {
           if (state.cardsById[s.id]) state.cardsById[s.id].dateStr = fresh;
         });
         renderAll();
-        showToast(`ซิงก์วันที่ปัจจุบัน (${fresh}) ครบทั้ง 57 ใบแล้ว`, 'success');
+        showToast(`ซิงก์วันที่ปัจจุบัน (${fresh}) ครบทุกใบแล้ว`, 'success');
       });
 
       document.getElementById('btn-apply-date-all').addEventListener('click', () => {
         const val = (document.getElementById('input-custom-date').value || '').trim() || getFormattedLiveDate(state.dateFormat);
         state.manualDateOverride = true;
         state.dateStr = val;
-        SCHEDULE_57.forEach((s) => {
+        ALL_SCHEDULES.forEach((s) => {
           if (state.cardsById[s.id]) state.cardsById[s.id].dateStr = val;
         });
         renderAll();
-        showToast(`ใช้วันที่ "${val}" กับทั้ง 57 ใบแล้ว`, 'success');
+        showToast(`ใช้วันที่ "${val}" กับทุกใบแล้ว`, 'success');
       });
 
       const syncManualNumbers = () => {
@@ -3141,14 +3363,12 @@
         await Promise.all(
           weights.map((w) => document.fonts.load(`${w} 48px 'Pridi'`).catch(() => null))
         );
-      } catch (_err) {
-        // Keep synchronous render intact
-      }
+      } catch (_err) {}
       renderAll();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      ensureAll57NumbersInitialized();
+      ensureAllNumbersInitialized();
       loadPersistentAssetsFromStorage();
       bindEvents();
       renderAll();
